@@ -31,5 +31,5 @@ jobs:
       - name: Upload mod artifact
         uses: actions/upload-artifact@v4
         with:
-          name: bossmod-1.21.4-jar
-          path: build/libs/*.jar
+          name: items-1.21.4-jar
+          path: build/libs/items-*.jar
