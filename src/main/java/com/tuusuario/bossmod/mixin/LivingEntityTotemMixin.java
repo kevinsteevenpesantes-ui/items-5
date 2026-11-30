@@ -22,7 +22,7 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityTotemMixin {
 
-    @Inject(method = "*", at = @At("HEAD"), cancellable = true, require = 0)
+    @Inject(method = "tryUseTotem", at = @At("HEAD"), cancellable = true, require = 0)
     private void bossmod$tryUseCustomTotem(DamageSource source, CallbackInfoReturnable<Boolean> cir) {
         if (source == null || cir == null) {
             return;
