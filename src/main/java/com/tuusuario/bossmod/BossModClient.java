@@ -1,5 +1,6 @@
 package com.tuusuario.bossmod;
 
+import com.tuusuario.bossmod.client.VehiculoHibridoRenderer;
 import com.tuusuario.bossmod.entity.VehiculoHibridoEntity;
 import com.tuusuario.bossmod.network.ToggleModoVehiculoPayload;
 import net.fabricmc.api.ClientModInitializer;
@@ -8,7 +9,6 @@ import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.option.KeyBinding;
-import net.minecraft.client.render.entity.EmptyEntityRenderer;
 import net.minecraft.client.render.entity.FlyingItemEntityRenderer;
 import net.minecraft.client.util.InputUtil;
 import org.lwjgl.glfw.GLFW;
@@ -19,8 +19,8 @@ public class BossModClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         EntityRendererRegistry.register(BossMod.BOLA_PIEDRAS_ENTITY, FlyingItemEntityRenderer::new);
-        EntityRendererRegistry.register(BossMod.SUV_HELICOPTERO, EmptyEntityRenderer::new);
-        EntityRendererRegistry.register(BossMod.DEPORTIVO_VOLADOR, EmptyEntityRenderer::new);
+        EntityRendererRegistry.register(BossMod.SUV_HELICOPTERO, VehiculoHibridoRenderer::new);
+        EntityRendererRegistry.register(BossMod.DEPORTIVO_VOLADOR, VehiculoHibridoRenderer::new);
 
         keyCambiarModoVehiculo = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.bossmod.cambiar_modo_vehiculo",
