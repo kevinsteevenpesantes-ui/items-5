@@ -66,14 +66,19 @@ public class VehiculoHibridoEntity extends Entity {
             this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(),
                     SoundEvents.BLOCK_PISTON_EXTEND, SoundCategory.NEUTRAL, 1.0f, nuevoModo ? 1.4f : 0.8f);
             piloto.sendMessage(Text.literal(nuevoModo
-                    ? "§b[Vehiculo] Modo VUELO (Helicoptero) activado"
-                    : "§a[Vehiculo] Modo RUEDA (Terrestre) activado"), true);
+                    ? "§b[Vehiculo] Modo VUELO activado (W/A/S/D + X subir / C bajar)"
+                    : "§a[Vehiculo] Modo RUEDA activado (W/A/S/D)"), true);
         }
     }
 
     public void setInputsVerticales(boolean subir, boolean bajar) {
         this.subiendoInput = subir;
         this.bajandoInput = bajar;
+    }
+
+    @Override
+    public boolean hasNoGravity() {
+        return isModoVuelo();
     }
 
     @Override
@@ -128,36 +133,40 @@ public class VehiculoHibridoEntity extends Entity {
         boolean enVuelo = isModoVuelo();
 
         if (piloto instanceof PlayerEntity player) {
+            // W / S (adelante / atras) y A / D (girar izquierda / derecha)
             float adelante = player.forwardSpeed;
             float lado = player.sidewaysSpeed;
 
             if (Math.abs(lado) > 0.01f) {
-                float factorGiro = enVuelo ? 3.2f : (Math.abs(velocidadActual) > 0.05f ? 3.5f : 1.2f);
+                float factorGiro = enVuelo ? 3.5f : (Math.abs(velocidadActual) > 0.05f ? 3.8f : 1.5f);
                 this.setYaw(this.getYaw() - lado * factorGiro);
             }
 
-            float velMax = enVuelo ? 1.15f : 0.85f;
-            if (adelante > 0) {
-                velocidadActual = MathHelper.clamp(velocidadActual + 0.04f, -velMax * 0.5f, velMax);
-            } else if (adelante < 0) {
-                velocidadActual = MathHelper.clamp(velocidadActual - 0.04f, -velMax * 0.5f, velMax);
+            float velMax = enVuelo ? 1.25f : 0.9f;
+            if (adelante > 0.01f) {
+                velocidadActual = MathHelper.clamp(velocidadActual + 0.05f, -velMax * 0.5f, velMax);
+            } else if (adelante < -0.01f) {
+                velocidadActual = MathHelper.clamp(velocidadActual - 0.05f, -velMax * 0.5f, velMax);
             } else {
-                velocidadActual *= enVuelo ? 0.94f : 0.88f;
+                velocidadActual *= enVuelo ? 0.93f : 0.86f;
             }
 
             if (enVuelo) {
-                if (subiendoInput) {
-                    velocidadVertical = MathHelper.clamp(velocidadVertical + 0.05f, -0.5f, 0.55f);
-                } else if (bajandoInput) {
-                    velocidadVertical = MathHelper.clamp(velocidadVertical - 0.05f, -0.55f, 0.5f);
+                if (subiendoInput && !bajandoInput) {
+                    velocidadVertical = MathHelper.clamp(velocidadVertical + 0.07f, -0.6f, 0.65f);
+                } else if (bajandoInput && !subiendoInput) {
+                    velocidadVertical = MathHelper.clamp(velocidadVertical - 0.07f, -0.65f, 0.6f);
                 } else {
-                    velocidadVertical *= 0.85f;
+                    velocidadVertical *= 0.78f;
+                    if (Math.abs(velocidadVertical) < 0.005f) {
+                        velocidadVertical = 0.0f;
+                    }
                 }
             }
         } else {
             velocidadActual *= 0.85f;
             if (enVuelo) {
-                velocidadVertical = -0.08f;
+                velocidadVertical *= 0.85f;
             }
         }
 
@@ -175,7 +184,7 @@ public class VehiculoHibridoEntity extends Entity {
         this.move(MovementType.SELF, movimiento);
 
         if (enVuelo) {
-            this.rotacionHelice = (this.rotacionHelice + 38.0f) % 360.0f;
+            this.rotacionHelice = (this.rotacionHelice + 42.0f) % 360.0f;
         } else {
             this.rotacionRuedas = (this.rotacionRuedas + velocidadActual * 45.0f) % 360.0f;
         }
