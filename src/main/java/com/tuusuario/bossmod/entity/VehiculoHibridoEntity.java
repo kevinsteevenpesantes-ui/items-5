@@ -101,6 +101,12 @@ public class VehiculoHibridoEntity extends Entity {
     }
 
     @Override
+    public boolean handleFallDamage(float fallDistance, float damageMultiplier, DamageSource damageSource) {
+        this.fallDistance = 0.0f;
+        return false;
+    }
+
+    @Override
     public ActionResult interact(PlayerEntity player, Hand hand) {
         if (player.shouldCancelInteraction()) {
             return ActionResult.PASS;
@@ -142,11 +148,17 @@ public class VehiculoHibridoEntity extends Entity {
                 this.getX() + rotX,
                 this.getY() + offsetLocal.y,
                 this.getZ() + rotZ);
+        passenger.fallDistance = 0.0f;
     }
 
     @Override
     public void tick() {
         super.tick();
+
+        this.fallDistance = 0.0f;
+        for (Entity passenger : this.getPassengerList()) {
+            passenger.fallDistance = 0.0f;
+        }
 
         LivingEntity piloto = getControllingPassenger();
         boolean enVuelo = isModoVuelo();
@@ -173,7 +185,6 @@ public class VehiculoHibridoEntity extends Entity {
             }
 
             if (enVuelo) {
-                this.fallDistance = 0.0f;
                 if (subir && !bajar) {
                     velocidadVertical = MathHelper.clamp(velocidadVertical + 0.08f, -0.6f, 0.45f);
                 } else if (bajar && !subir) {
@@ -188,7 +199,6 @@ public class VehiculoHibridoEntity extends Entity {
             }
             velocidadActual *= 0.85f;
             if (enVuelo) {
-                this.fallDistance = 0.0f;
                 velocidadVertical = 0.0f;
             }
         }
