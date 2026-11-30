@@ -28,6 +28,10 @@ import org.jetbrains.annotations.Nullable;
 public class VehiculoHibridoEntity extends Entity {
     private static final TrackedData<Boolean> MODO_VUELO =
             DataTracker.registerData(VehiculoHibridoEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final TrackedData<Boolean> SUBIENDO =
+            DataTracker.registerData(VehiculoHibridoEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final TrackedData<Boolean> BAJANDO =
+            DataTracker.registerData(VehiculoHibridoEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
 
     private static final Vec3d[] ASIENTOS = new Vec3d[]{
             new Vec3d(-0.425, 0.35, -0.22),
@@ -51,6 +55,8 @@ public class VehiculoHibridoEntity extends Entity {
     @Override
     protected void initDataTracker(DataTracker.Builder builder) {
         builder.add(MODO_VUELO, false);
+        builder.add(SUBIENDO, false);
+        builder.add(BAJANDO, false);
     }
 
     public boolean isModoVuelo() {
@@ -61,6 +67,7 @@ public class VehiculoHibridoEntity extends Entity {
         boolean nuevoModo = !isModoVuelo();
         this.dataTracker.set(MODO_VUELO, nuevoModo);
         this.velocidadVertical = 0.0f;
+        setInputsVerticales(false, false);
 
         if (!this.getWorld().isClient) {
             this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(),
@@ -74,6 +81,18 @@ public class VehiculoHibridoEntity extends Entity {
     public void setInputsVerticales(boolean subir, boolean bajar) {
         this.subiendoInput = subir;
         this.bajandoInput = bajar;
+        if (!this.getWorld().isClient) {
+            this.dataTracker.set(SUBIENDO, subir);
+            this.dataTracker.set(BAJANDO, bajar);
+        }
+    }
+
+    public boolean isSubiendo() {
+        return this.getWorld().isClient ? this.dataTracker.get(SUBIENDO) : this.subiendoInput;
+    }
+
+    public boolean isBajando() {
+        return this.getWorld().isClient ? this.dataTracker.get(BAJANDO) : this.bajandoInput;
     }
 
     @Override
@@ -131,6 +150,8 @@ public class VehiculoHibridoEntity extends Entity {
 
         LivingEntity piloto = getControllingPassenger();
         boolean enVuelo = isModoVuelo();
+        boolean subir = isSubiendo();
+        boolean bajar = isBajando();
 
         if (piloto instanceof PlayerEntity player) {
             // W / S (adelante / atras) y A / D (girar izquierda / derecha)
@@ -152,21 +173,23 @@ public class VehiculoHibridoEntity extends Entity {
             }
 
             if (enVuelo) {
-                if (subiendoInput && !bajandoInput) {
-                    velocidadVertical = MathHelper.clamp(velocidadVertical + 0.07f, -0.6f, 0.65f);
-                } else if (bajandoInput && !subiendoInput) {
-                    velocidadVertical = MathHelper.clamp(velocidadVertical - 0.07f, -0.65f, 0.6f);
+                this.fallDistance = 0.0f;
+                if (subir && !bajar) {
+                    velocidadVertical = MathHelper.clamp(velocidadVertical + 0.08f, -0.6f, 0.45f);
+                } else if (bajar && !subir) {
+                    velocidadVertical = MathHelper.clamp(velocidadVertical - 0.08f, -0.45f, 0.6f);
                 } else {
-                    velocidadVertical *= 0.78f;
-                    if (Math.abs(velocidadVertical) < 0.005f) {
-                        velocidadVertical = 0.0f;
-                    }
+                    velocidadVertical = 0.0f;
                 }
             }
         } else {
+            if (!this.getWorld().isClient && (subiendoInput || bajandoInput)) {
+                setInputsVerticales(false, false);
+            }
             velocidadActual *= 0.85f;
             if (enVuelo) {
-                velocidadVertical *= 0.85f;
+                this.fallDistance = 0.0f;
+                velocidadVertical = 0.0f;
             }
         }
 
@@ -182,6 +205,10 @@ public class VehiculoHibridoEntity extends Entity {
         );
 
         this.move(MovementType.SELF, movimiento);
+
+        if (this.verticalCollision) {
+            this.velocidadVertical = 0.0f;
+        }
 
         if (enVuelo) {
             this.rotacionHelice = (this.rotacionHelice + 42.0f) % 360.0f;
