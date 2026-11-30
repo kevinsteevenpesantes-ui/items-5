@@ -15,6 +15,8 @@ import org.lwjgl.glfw.GLFW;
 
 public class BossModClient implements ClientModInitializer {
     public static KeyBinding keyCambiarModoVehiculo;
+    private static boolean ultimoSubir = false;
+    private static boolean ultimoBajar = false;
 
     @Override
     public void onInitializeClient() {
@@ -30,10 +32,32 @@ public class BossModClient implements ClientModInitializer {
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
-            if (client.player != null && client.player.getVehicle() instanceof VehiculoHibridoEntity) {
-                boolean toggle = keyCambiarModoVehiculo.wasPressed();
-                boolean subir = client.options.jumpKey.isPressed();
-                boolean bajar = client.options.sprintKey.isPressed();
+            if (client.player == null || client.getWindow() == null) {
+                ultimoSubir = false;
+                ultimoBajar = false;
+                return;
+            }
+
+            if (!(client.player.getVehicle() instanceof VehiculoHibridoEntity)) {
+                ultimoSubir = false;
+                ultimoBajar = false;
+                return;
+            }
+
+            long windowHandle = client.getWindow().getHandle();
+            boolean toggle = keyCambiarModoVehiculo.wasPressed();
+            boolean subir = InputUtil.isKeyPressed(windowHandle, GLFW.GLFW_KEY_X);
+            boolean bajar = InputUtil.isKeyPressed(windowHandle, GLFW.GLFW_KEY_C);
+
+            // Evita que X y C actúen a la vez si ambas se pulsan por error
+            if (subir && bajar) {
+                subir = false;
+                bajar = false;
+            }
+
+            if (toggle || subir != ultimoSubir || bajar != ultimoBajar) {
+                ultimoSubir = subir;
+                ultimoBajar = bajar;
                 ClientPlayNetworking.send(new ToggleModoVehiculoPayload(toggle, subir, bajar));
             }
         });
