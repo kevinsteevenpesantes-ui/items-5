@@ -22,8 +22,11 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityTotemMixin {
 
-    @Inject(method = "tryUseTotem", at = @At("HEAD"), cancellable = true)
+    @Inject(method = "*", at = @At("HEAD"), cancellable = true, require = 0)
     private void bossmod$tryUseCustomTotem(DamageSource source, CallbackInfoReturnable<Boolean> cir) {
+        if (source == null || cir == null) {
+            return;
+        }
         if (source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return;
         }
