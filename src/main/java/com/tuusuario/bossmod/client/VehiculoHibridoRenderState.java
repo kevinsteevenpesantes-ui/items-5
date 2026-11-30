@@ -6,5 +6,6 @@ public class VehiculoHibridoRenderState extends EntityRenderState {
     public float yaw;
     public boolean modoVuelo;
     public float rotacionHelice;
+    public float rotacionRuedas;
     public boolean esSuv;
 }
