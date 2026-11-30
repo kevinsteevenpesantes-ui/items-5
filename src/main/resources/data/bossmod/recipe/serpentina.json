@@ -1,0 +1,13 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:paper",
+    "minecraft:red_dye",
+    "minecraft:blue_dye"
+  ],
+  "result": {
+    "id": "bossmod:serpentina",
+    "count": 4
+  }
+}

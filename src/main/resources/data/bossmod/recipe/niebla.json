@@ -1,0 +1,12 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "equipment",
+  "ingredients": [
+    "minecraft:gunpowder",
+    "minecraft:ink_sac"
+  ],
+  "result": {
+    "id": "bossmod:niebla",
+    "count": 2
+  }
+}
