@@ -1,66 +1,50 @@
-package com.tuusuario.bossmod.entity;
+package com.tuusuario.bossmod.item;
 
 import com.tuusuario.bossmod.BossMod;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.projectile.thrown.ThrownItemEntity;
+import com.tuusuario.bossmod.entity.BolaPiedrasEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
-import net.minecraft.particle.ParticleTypes;
+import net.minecraft.item.ProjectileItem;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.sound.SoundCategory;
 import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.hit.EntityHitResult;
-import net.minecraft.util.hit.HitResult;
+import net.minecraft.stat.Stats;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Position;
 import net.minecraft.world.World;
 
-public class BolaPiedrasEntity extends ThrownItemEntity {
-    private float dano = 4.5f;
-
-    public BolaPiedrasEntity(EntityType<? extends ThrownItemEntity> entityType, World world) {
-        super(entityType, world);
-    }
-
-    public BolaPiedrasEntity(World world, LivingEntity owner, ItemStack stack) {
-        super(BossMod.BOLA_PIEDRAS_ENTITY, owner, world, stack);
-    }
-
-    public BolaPiedrasEntity(World world, LivingEntity owner) {
-        super(BossMod.BOLA_PIEDRAS_ENTITY, owner, world, new ItemStack(BossMod.BOLA_DE_PIEDRAS));
-    }
-
-    public BolaPiedrasEntity(World world, LivingEntity owner, float dano) {
-        super(BossMod.BOLA_PIEDRAS_ENTITY, owner, world, new ItemStack(BossMod.BOLA_DE_PIEDRAS));
-        this.dano = dano;
+public class BolaPiedrasItem extends Item implements ProjectileItem {
+    public BolaPiedrasItem(Item.Settings settings) {
+        super(settings);
     }
 
     @Override
-    protected Item getDefaultItem() {
-        return BossMod.BOLA_DE_PIEDRAS;
-    }
+    public ActionResult use(World world, PlayerEntity user, Hand hand) {
+        ItemStack stack = user.getStackInHand(hand);
+        world.playSound(null, user.getX(), user.getY(), user.getZ(),
+                SoundEvents.ENTITY_SNOWBALL_THROW, SoundCategory.NEUTRAL, 0.5f, 0.8f);
 
-    @Override
-    protected void onEntityHit(EntityHitResult entityHitResult) {
-        super.onEntityHit(entityHitResult);
-        Entity target = entityHitResult.getEntity();
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
-            target.damage(serverWorld, this.getDamageSources().thrown(this, this.getOwner()), this.dano);
+        if (!world.isClient && world instanceof ServerWorld serverWorld) {
+            ProjectileEntity.spawnWithVelocity(BolaPiedrasEntity::new, serverWorld, stack, user, 0.0f, 1.35f, 1.0f);
         }
+
+        user.incrementStat(Stats.USED.getOrCreateStat(this));
+        if (!user.getAbilities().creativeMode) {
+            stack.decrement(1);
+        }
+
+        return ActionResult.SUCCESS;
     }
 
     @Override
-    protected void onCollision(HitResult hitResult) {
-        super.onCollision(hitResult);
-        if (!this.getWorld().isClient) {
-            this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(),
-                    SoundEvents.BLOCK_STONE_BREAK, SoundCategory.NEUTRAL, 0.8f, 1.1f);
-            if (this.getWorld() instanceof ServerWorld serverWorld) {
-                serverWorld.spawnParticles(ParticleTypes.POOF,
-                        this.getX(), this.getY(), this.getZ(), 8, 0.15, 0.15, 0.15, 0.04);
-            }
-            this.getWorld().sendEntityStatus(this, (byte) 3);
-            this.discard();
-        }
+    public ProjectileEntity createEntity(World world, Position pos, ItemStack stack, Direction direction) {
+        BolaPiedrasEntity bola = new BolaPiedrasEntity(BossMod.BOLA_PIEDRAS_ENTITY, world);
+        bola.setPosition(pos.getX(), pos.getY(), pos.getZ());
+        bola.setItem(stack);
+        return bola;
     }
 }
