@@ -1,8 +1,8 @@
 {
   "schemaVersion": 1,
-  "id": "bossmod",
+  "id": "items",
   "version": "${version}",
-  "name": "BossMod",
+  "name": "Items & Vehiculos",
   "description": "Totem de resurreccion, Tirachina, Bola de Piedras crafteable, Niebla (radio 16), Flauta Oscura, Serpentina y Vehiculos Hibridos para 4 pasajeros en Fabric 1.21.4.",
   "authors": [
     "BossMod Team"
