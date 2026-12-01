@@ -59,18 +59,21 @@ public class BossMod implements ModInitializer {
     );
 
     public static final EntityType<BolaPiedrasEntity> BOLA_PIEDRAS_ENTITY = registerEntity(
+            MOD_ID,
             "bola_piedras",
             EntityType.Builder.<BolaPiedrasEntity>create(BolaPiedrasEntity::new, SpawnGroup.MISC)
                     .dimensions(0.35f, 0.35f)
     );
 
     public static final EntityType<VehiculoHibridoEntity> SUV_HELICOPTERO = registerEntity(
+            "item",
             "suv_helicoptero",
             EntityType.Builder.create(VehiculoHibridoEntity::new, SpawnGroup.MISC)
                     .dimensions(1.8f, 1.6f)
     );
 
     public static final EntityType<VehiculoHibridoEntity> DEPORTIVO_VOLADOR = registerEntity(
+            "item",
             "deportivo_volador",
             EntityType.Builder.create(VehiculoHibridoEntity::new, SpawnGroup.MISC)
                     .dimensions(1.8f, 1.3f)
@@ -99,8 +102,8 @@ public class BossMod implements ModInitializer {
         return Registry.register(Registries.ITEM, key, item);
     }
 
-    private static <T extends Entity> EntityType<T> registerEntity(String name, EntityType.Builder<T> builder) {
-        Identifier id = Identifier.of(MOD_ID, name);
+    private static <T extends Entity> EntityType<T> registerEntity(String namespace, String name, EntityType.Builder<T> builder) {
+        Identifier id = Identifier.of(namespace, name);
         RegistryKey<EntityType<?>> key = RegistryKey.of(RegistryKeys.ENTITY_TYPE, id);
         return Registry.register(Registries.ENTITY_TYPE, key, builder.build(key));
     }
