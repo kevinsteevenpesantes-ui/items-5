@@ -3,6 +3,7 @@ package com.tuusuario.bossmod;
 import com.tuusuario.bossmod.client.VehiculoHibridoRenderer;
 import com.tuusuario.bossmod.entity.VehiculoHibridoEntity;
 import com.tuusuario.bossmod.network.ToggleModoVehiculoPayload;
+import com.tuusuario.bossmod.network.TotemAnimacionPayload;
 import net.fabricmc.api.ClientModInitializer;
 import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper;
@@ -23,6 +24,14 @@ public class BossModClient implements ClientModInitializer {
         EntityRendererRegistry.register(BossMod.BOLA_PIEDRAS_ENTITY, FlyingItemEntityRenderer::new);
         EntityRendererRegistry.register(BossMod.SUV_HELICOPTERO, VehiculoHibridoRenderer::new);
         EntityRendererRegistry.register(BossMod.DEPORTIVO_VOLADOR, VehiculoHibridoRenderer::new);
+
+        ClientPlayNetworking.registerGlobalReceiver(TotemAnimacionPayload.ID, (payload, context) -> {
+            context.client().execute(() -> {
+                if (context.client().gameRenderer != null) {
+                    context.client().gameRenderer.showFloatingItem(payload.stack());
+                }
+            });
+        });
 
         keyCambiarModoVehiculo = KeyBindingHelper.registerKeyBinding(new KeyBinding(
                 "key.bossmod.cambiar_modo_vehiculo",
