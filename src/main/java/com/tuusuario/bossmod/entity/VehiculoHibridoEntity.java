@@ -119,6 +119,13 @@ public class VehiculoHibridoEntity extends Entity {
 
     @Override
     public boolean damage(ServerWorld world, DamageSource source, float amount) {
+        Entity attacker = source.getAttacker();
+        if (attacker instanceof PlayerEntity player && player.isCreative()) {
+            world.playSound(null, this.getX(), this.getY(), this.getZ(),
+                    SoundEvents.ENTITY_GENERIC_BREAK, SoundCategory.BLOCKS, 1.0f, 1.0f);
+            this.discard();
+            return true;
+        }
         return false;
     }
 
