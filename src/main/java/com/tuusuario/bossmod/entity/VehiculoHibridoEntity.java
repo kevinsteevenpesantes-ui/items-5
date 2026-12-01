@@ -122,7 +122,7 @@ public class VehiculoHibridoEntity extends Entity {
         Entity attacker = source.getAttacker();
         if (attacker instanceof PlayerEntity player && player.isCreative()) {
             world.playSound(null, this.getX(), this.getY(), this.getZ(),
-                    SoundEvents.ENTITY_GENERIC_BREAK, SoundCategory.BLOCKS, 1.0f, 1.0f);
+                    SoundEvents.ENTITY_ITEM_BREAK, SoundCategory.NEUTRAL, 1.0f, 1.0f);
             this.discard();
             return true;
         }
