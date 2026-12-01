@@ -9,6 +9,7 @@ import com.tuusuario.bossmod.item.SerpentinaItem;
 import com.tuusuario.bossmod.item.TirachinaItem;
 import com.tuusuario.bossmod.item.TotemItem;
 import com.tuusuario.bossmod.network.ToggleModoVehiculoPayload;
+import com.tuusuario.bossmod.network.TotemAnimacionPayload;
 import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
@@ -115,6 +116,8 @@ public class BossMod implements ModInitializer {
         Registry.register(Registries.ITEM_GROUP, BOSSMOD_GROUP_KEY, BOSSMOD_GROUP);
 
         PayloadTypeRegistry.playC2S().register(ToggleModoVehiculoPayload.ID, ToggleModoVehiculoPayload.CODEC);
+        PayloadTypeRegistry.playS2C().register(TotemAnimacionPayload.ID, TotemAnimacionPayload.CODEC);
+
         ServerPlayNetworking.registerGlobalReceiver(ToggleModoVehiculoPayload.ID, (payload, context) -> {
             context.server().execute(() -> {
                 if (context.player().getVehicle() instanceof VehiculoHibridoEntity vehiculo
