@@ -1,6 +1,8 @@
 package com.tuusuario.bossmod.mixin;
 
 import com.tuusuario.bossmod.BossMod;
+import com.tuusuario.bossmod.network.TotemAnimacionPayload;
+import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.entity.EntityStatuses;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.damage.DamageSource;
@@ -8,6 +10,7 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 import net.minecraft.item.ItemStack;
 import net.minecraft.registry.tag.DamageTypeTags;
+import net.minecraft.server.network.ServerPlayerEntity;
 import net.minecraft.server.world.ServerWorld;
 import net.minecraft.util.Hand;
 import org.spongepowered.asm.mixin.Mixin;
@@ -30,7 +33,6 @@ public abstract class LivingEntityTotemMixin {
             return;
         }
 
-        // Solo se activa cuando el dano dejaria la vida en 0 o menos (muerte inminente)
         if (self.getHealth() - amount > 0.0f) {
             return;
         }
@@ -48,6 +50,14 @@ public abstract class LivingEntityTotemMixin {
             return;
         }
 
+        ItemStack stackAnimacion = stackUsado.copy();
+        stackAnimacion.setCount(1);
+
+        world.sendEntityStatus(self, EntityStatuses.USE_TOTEM_OF_UNDYING);
+        if (self instanceof ServerPlayerEntity player) {
+            ServerPlayNetworking.send(player, new TotemAnimacionPayload(stackAnimacion));
+        }
+
         stackUsado.decrement(1);
 
         self.setHealth(1.0f);
@@ -60,7 +70,6 @@ public abstract class LivingEntityTotemMixin {
         self.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 1200, 1, false, false, true));
         self.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 1200, 4, false, false, true));
 
-        world.sendEntityStatus(self, EntityStatuses.USE_TOTEM_OF_UNDYING);
         cir.setReturnValue(false);
     }
 }
