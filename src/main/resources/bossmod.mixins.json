@@ -1,12 +1,10 @@
 {
   "required": true,
-  "minVersion": "0.8",
   "package": "com.tuusuario.bossmod.mixin",
   "compatibilityLevel": "JAVA_21",
   "mixins": [
     "LivingEntityTotemMixin"
   ],
-  "client": [],
   "injectors": {
     "defaultRequire": 1
   }
