@@ -18,7 +18,7 @@ import net.minecraft.util.math.Position;
 import net.minecraft.world.World;
 
 public class PocionOscuridadArrojadizaItem extends Item implements ProjectileItem {
-    public static float VELOCIDAD_LANZAMIENTO = 1.25f;
+    public static final float VELOCIDAD_LANZAMIENTO = 0.5f;
 
     public PocionOscuridadArrojadizaItem(Item.Settings settings) {
         super(settings);
@@ -45,7 +45,7 @@ public class PocionOscuridadArrojadizaItem extends Item implements ProjectileIte
                     serverWorld,
                     stack,
                     user,
-                    0.0f,
+                    -20.0f,
                     VELOCIDAD_LANZAMIENTO,
                     1.0f
             );
