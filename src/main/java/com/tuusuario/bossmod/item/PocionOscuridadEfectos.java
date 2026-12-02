@@ -5,6 +5,8 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 
 public final class PocionOscuridadEfectos {
+    public static final int COLOR_PARTICULAS_OSCURIDAD = 0x3B1152;
+
     private PocionOscuridadEfectos() {}
 
     public static void aplicar(LivingEntity target) {
