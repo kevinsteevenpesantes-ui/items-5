@@ -7,10 +7,14 @@ import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.projectile.thrown.ThrownItemEntity;
 import net.minecraft.item.Item;
 import net.minecraft.item.ItemStack;
+import net.minecraft.particle.EntityEffectParticleEffect;
+import net.minecraft.particle.ParticleTypes;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
-import net.minecraft.world.WorldEvents;
 
 import java.util.List;
 
@@ -31,28 +35,49 @@ public class PocionOscuridadArrojadizaEntity extends ThrownItemEntity {
     @Override
     protected void onCollision(HitResult hitResult) {
         super.onCollision(hitResult);
-        if (!this.getWorld().isClient) {
+        if (this.getWorld() instanceof ServerWorld serverWorld) {
             // Mismo radio/alcance horizontal (4.0) y vertical (2.0) que una pocion arrojadiza vainilla
             Box area = this.getBoundingBox().expand(4.0, 2.0, 4.0);
-            List<LivingEntity> entidades = this.getWorld().getEntitiesByClass(
+            List<LivingEntity> entidades = serverWorld.getEntitiesByClass(
                     LivingEntity.class,
                     area,
                     LivingEntity::isAlive
             );
 
             for (LivingEntity entidad : entidades) {
-                double distanciaSq = this.squaredDistanceTo(entidad);
-                if (distanciaSq < 16.0) {
+                if (this.squaredDistanceTo(entidad) < 16.0) {
                     PocionOscuridadEfectos.aplicar(entidad);
                 }
             }
 
-            // Particulas y sonido de pocion arrojadiza con el color de oscuridad
-            this.getWorld().syncWorldEvent(
-                    WorldEvents.SPLASH_POTION_SPLASH,
-                    this.getBlockPos(),
+            // Sonido de pocion arrojadiza y particulas de efecto con el color de oscuridad
+            serverWorld.playSound(
+                    null,
+                    this.getX(),
+                    this.getY(),
+                    this.getZ(),
+                    SoundEvents.ENTITY_SPLASH_POTION_BREAK,
+                    SoundCategory.NEUTRAL,
+                    1.0f,
+                    serverWorld.getRandom().nextFloat() * 0.1f + 0.9f
+            );
+
+            EntityEffectParticleEffect particulaOscuridad = EntityEffectParticleEffect.create(
+                    ParticleTypes.ENTITY_EFFECT,
                     PocionOscuridadEfectos.COLOR_PARTICULAS_OSCURIDAD
             );
+            serverWorld.spawnParticles(
+                    particulaOscuridad,
+                    this.getX(),
+                    this.getY() + 0.2,
+                    this.getZ(),
+                    35,
+                    1.2,
+                    0.6,
+                    1.2,
+                    0.05
+            );
+
             this.discard();
         }
     }
