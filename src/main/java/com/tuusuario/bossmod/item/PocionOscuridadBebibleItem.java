@@ -1,32 +1,47 @@
-package com.tuusuario.bossmod.item;
+package com.tuusuario.bossmod.entity;
 
+import com.tuusuario.bossmod.BossMod;
+import com.tuusuario.bossmod.item.PocionOscuridadEfectos;
+import net.minecraft.entity.Entity;
+import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.projectile.thrown.ThrownItemEntity;
 import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.consume.UseAction;
+import net.minecraft.util.hit.HitResult;
+import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
 
-public class PocionOscuridadBebibleItem extends Item {
-    public PocionOscuridadBebibleItem(Settings settings) {
-        super(settings);
+import java.util.List;
+
+public class PocionOscuridadArrojadizaEntity extends ThrownItemEntity {
+    public PocionOscuridadArrojadizaEntity(EntityType<? extends ThrownItemEntity> entityType, World world) {
+        super(entityType, world);
+    }
+
+    public PocionOscuridadArrojadizaEntity(World world, LivingEntity owner, net.minecraft.item.ItemStack stack) {
+        super(BossMod.POCION_OSCURIDAD_ARROJADIZA_ENTITY, owner, world, stack);
     }
 
     @Override
-    public UseAction getUseAction(ItemStack stack) {
-        return UseAction.DRINK;
+    protected Item getDefaultItem() {
+        return BossMod.POCION_OSCURIDAD_ARROJADIZA;
     }
 
     @Override
-    public ItemStack finishUsing(ItemStack stack, World world, LivingEntity user) {
-        if (!world.isClient) {
-            PocionOscuridadEfectos.aplicar(user);
+    protected void onCollision(HitResult hitResult) {
+        super.onCollision(hitResult);
+        if (!this.getWorld().isClient) {
+            Box area = this.getBoundingBox().expand(4.0, 2.0, 4.0);
+            List<LivingEntity> entidades = this.getWorld().getEntitiesByClass(
+                    LivingEntity.class,
+                    area,
+                    LivingEntity::isAlive
+            );
+            for (LivingEntity entidad : entidades) {
+                PocionOscuridadEfectos.aplicar(entidad);
+            }
+            this.getWorld().sendEntityStatus(this, (byte) 3);
+            this.discard();
         }
-
-        ItemStack resultado = super.finishUsing(stack, world, user);
-        if (user instanceof PlayerEntity player && player.isInCreativeMode()) {
-            return stack;
-        }
-        return resultado;
     }
 }
