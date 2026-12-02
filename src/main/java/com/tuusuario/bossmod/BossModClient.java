@@ -22,6 +22,7 @@ public class BossModClient implements ClientModInitializer {
     @Override
     public void onInitializeClient() {
         EntityRendererRegistry.register(BossMod.BOLA_PIEDRAS_ENTITY, FlyingItemEntityRenderer::new);
+        EntityRendererRegistry.register(BossMod.POCION_OSCURIDAD_ARROJADIZA_ENTITY, FlyingItemEntityRenderer::new);
         EntityRendererRegistry.register(BossMod.SUV_HELICOPTERO, VehiculoHibridoRenderer::new);
         EntityRendererRegistry.register(BossMod.DEPORTIVO_VOLADOR, VehiculoHibridoRenderer::new);
 
