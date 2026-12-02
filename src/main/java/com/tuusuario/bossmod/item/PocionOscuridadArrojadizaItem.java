@@ -1,5 +1,6 @@
 package com.tuusuario.bossmod.item;
 
+import com.tuusuario.bossmod.BossMod;
 import com.tuusuario.bossmod.entity.PocionOscuridadArrojadizaEntity;
 import net.minecraft.entity.player.PlayerEntity;
 import net.minecraft.entity.projectile.ProjectileEntity;
@@ -19,7 +20,7 @@ import net.minecraft.world.World;
 public class PocionOscuridadArrojadizaItem extends Item implements ProjectileItem {
     public static float VELOCIDAD_LANZAMIENTO = 1.25f;
 
-    public PocionOscuridadArrojadizaItem(Settings settings) {
+    public PocionOscuridadArrojadizaItem(Item.Settings settings) {
         super(settings);
     }
 
