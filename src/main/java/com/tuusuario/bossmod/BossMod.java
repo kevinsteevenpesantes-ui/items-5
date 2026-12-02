@@ -1,10 +1,13 @@
 package com.tuusuario.bossmod;
 
 import com.tuusuario.bossmod.entity.BolaPiedrasEntity;
+import com.tuusuario.bossmod.entity.PocionOscuridadArrojadizaEntity;
 import com.tuusuario.bossmod.entity.VehiculoHibridoEntity;
 import com.tuusuario.bossmod.item.BolaPiedrasItem;
 import com.tuusuario.bossmod.item.FlautaOscuraItem;
 import com.tuusuario.bossmod.item.NieblaItem;
+import com.tuusuario.bossmod.item.PocionOscuridadArrojadizaItem;
+import com.tuusuario.bossmod.item.PocionOscuridadBebibleItem;
 import com.tuusuario.bossmod.item.SerpentinaItem;
 import com.tuusuario.bossmod.item.TirachinaItem;
 import com.tuusuario.bossmod.item.TotemItem;
@@ -14,6 +17,7 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.component.type.FoodComponent;
 import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.SpawnGroup;
@@ -59,11 +63,32 @@ public class BossMod implements ModInitializer {
             "serpentina", SerpentinaItem::new, new Item.Settings().maxCount(64)
     );
 
+    public static final Item POCION_OSCURIDAD_BEBIBLE = registerItem(
+            "pocion_oscuridad_bebible",
+            PocionOscuridadBebibleItem::new,
+            new Item.Settings().maxCount(16).food(
+                    new FoodComponent.Builder().nutrition(0).saturationModifier(0.0f).alwaysEdible().build()
+            )
+    );
+
+    public static final Item POCION_OSCURIDAD_ARROJADIZA = registerItem(
+            "pocion_oscuridad_arrojadiza",
+            PocionOscuridadArrojadizaItem::new,
+            new Item.Settings().maxCount(16)
+    );
+
     public static final EntityType<BolaPiedrasEntity> BOLA_PIEDRAS_ENTITY = registerEntity(
             MOD_ID,
             "bola_piedras",
             EntityType.Builder.<BolaPiedrasEntity>create(BolaPiedrasEntity::new, SpawnGroup.MISC)
                     .dimensions(0.35f, 0.35f)
+    );
+
+    public static final EntityType<PocionOscuridadArrojadizaEntity> POCION_OSCURIDAD_ARROJADIZA_ENTITY = registerEntity(
+            MOD_ID,
+            "pocion_oscuridad_arrojadiza",
+            EntityType.Builder.<PocionOscuridadArrojadizaEntity>create(PocionOscuridadArrojadizaEntity::new, SpawnGroup.MISC)
+                    .dimensions(0.25f, 0.25f)
     );
 
     public static final EntityType<VehiculoHibridoEntity> SUV_HELICOPTERO = registerEntity(
@@ -93,6 +118,8 @@ public class BossMod implements ModInitializer {
                 entries.add(NIEBLA);
                 entries.add(FLAUTA_OSCURA);
                 entries.add(SERPENTINA);
+                entries.add(POCION_OSCURIDAD_BEBIBLE);
+                entries.add(POCION_OSCURIDAD_ARROJADIZA);
             })
             .build();
 
