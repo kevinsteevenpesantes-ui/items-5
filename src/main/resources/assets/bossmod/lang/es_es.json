@@ -1,14 +1,20 @@
 {
   "itemGroup.bossmod.bossmod_tab": "BossMod",
+
   "item.bossmod.totem": "Totem de Resurreccion",
   "item.bossmod.tirachina": "Tirachina",
   "item.bossmod.bola_de_piedras": "Bola de Piedras",
   "item.bossmod.niebla": "Niebla",
   "item.bossmod.flauta_oscura": "Flauta Oscura",
   "item.bossmod.serpentina": "Serpentina",
+  "item.bossmod.pocion_oscuridad_bebible": "Poción de Oscuridad",
+  "item.bossmod.pocion_oscuridad_arrojadiza": "Poción de Oscuridad Arrojadiza",
+
   "entity.bossmod.bola_piedras": "Bola de Piedras",
-  "entity.bossmod.suv_helicoptero": "SUV Helicoptero",
-  "entity.bossmod.deportivo_volador": "Deportivo Volador",
-  "key.bossmod.cambiar_modo_vehiculo": "Cambiar Modo Vehiculo (Rueda/Vuelo)",
-  "category.bossmod.vehiculos": "BossMod Vehiculos"
+  "entity.bossmod.pocion_oscuridad_arrojadiza": "Poción de Oscuridad Arrojadiza",
+  "entity.item.suv_helicoptero": "SUV Helicóptero",
+  "entity.item.deportivo_volador": "Deportivo Volador",
+
+  "key.bossmod.cambiar_modo_vehiculo": "Cambiar Modo de Vehículo",
+  "category.bossmod.vehiculos": "Vehículos Híbridos"
 }
