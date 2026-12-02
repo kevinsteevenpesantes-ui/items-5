@@ -10,6 +10,7 @@ import net.minecraft.item.ItemStack;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
+import net.minecraft.world.WorldEvents;
 
 import java.util.List;
 
@@ -31,16 +32,27 @@ public class PocionOscuridadArrojadizaEntity extends ThrownItemEntity {
     protected void onCollision(HitResult hitResult) {
         super.onCollision(hitResult);
         if (!this.getWorld().isClient) {
+            // Mismo radio/alcance horizontal (4.0) y vertical (2.0) que una pocion arrojadiza vainilla
             Box area = this.getBoundingBox().expand(4.0, 2.0, 4.0);
             List<LivingEntity> entidades = this.getWorld().getEntitiesByClass(
                     LivingEntity.class,
                     area,
                     LivingEntity::isAlive
             );
+
             for (LivingEntity entidad : entidades) {
-                PocionOscuridadEfectos.aplicar(entidad);
+                double distanciaSq = this.squaredDistanceTo(entidad);
+                if (distanciaSq < 16.0) {
+                    PocionOscuridadEfectos.aplicar(entidad);
+                }
             }
-            this.getWorld().sendEntityStatus(this, (byte) 3);
+
+            // Particulas y sonido de pocion arrojadiza con el color de oscuridad
+            this.getWorld().syncWorldEvent(
+                    WorldEvents.SPLASH_POTION_SPLASH,
+                    this.getBlockPos(),
+                    PocionOscuridadEfectos.COLOR_PARTICULAS_OSCURIDAD
+            );
             this.discard();
         }
     }
