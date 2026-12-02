@@ -1,47 +1,67 @@
-package com.tuusuario.bossmod.entity;
+package com.tuusuario.bossmod.item;
 
-import com.tuusuario.bossmod.BossMod;
-import com.tuusuario.bossmod.item.PocionOscuridadEfectos;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.projectile.thrown.ThrownItemEntity;
+import com.tuusuario.bossmod.entity.PocionOscuridadArrojadizaEntity;
+import net.minecraft.entity.player.PlayerEntity;
+import net.minecraft.entity.projectile.ProjectileEntity;
 import net.minecraft.item.Item;
-import net.minecraft.util.hit.HitResult;
-import net.minecraft.util.math.Box;
+import net.minecraft.item.ItemStack;
+import net.minecraft.item.ProjectileItem;
+import net.minecraft.server.world.ServerWorld;
+import net.minecraft.sound.SoundCategory;
+import net.minecraft.sound.SoundEvents;
+import net.minecraft.stat.Stats;
+import net.minecraft.util.ActionResult;
+import net.minecraft.util.Hand;
+import net.minecraft.util.math.Direction;
+import net.minecraft.util.math.Position;
 import net.minecraft.world.World;
 
-import java.util.List;
+public class PocionOscuridadArrojadizaItem extends Item implements ProjectileItem {
+    public static float VELOCIDAD_LANZAMIENTO = 1.25f;
 
-public class PocionOscuridadArrojadizaEntity extends ThrownItemEntity {
-    public PocionOscuridadArrojadizaEntity(EntityType<? extends ThrownItemEntity> entityType, World world) {
-        super(entityType, world);
-    }
-
-    public PocionOscuridadArrojadizaEntity(World world, LivingEntity owner, net.minecraft.item.ItemStack stack) {
-        super(BossMod.POCION_OSCURIDAD_ARROJADIZA_ENTITY, owner, world, stack);
+    public PocionOscuridadArrojadizaItem(Settings settings) {
+        super(settings);
     }
 
     @Override
-    protected Item getDefaultItem() {
-        return BossMod.POCION_OSCURIDAD_ARROJADIZA;
-    }
+    public ActionResult use(World world, PlayerEntity user, Hand hand) {
+        ItemStack stack = user.getStackInHand(hand);
+        world.playSound(
+                null,
+                user.getX(),
+                user.getY(),
+                user.getZ(),
+                SoundEvents.ENTITY_SPLASH_POTION_THROW,
+                SoundCategory.NEUTRAL,
+                0.5f,
+                0.4f / (world.getRandom().nextFloat() * 0.4f + 0.8f)
+        );
 
-    @Override
-    protected void onCollision(HitResult hitResult) {
-        super.onCollision(hitResult);
-        if (!this.getWorld().isClient) {
-            Box area = this.getBoundingBox().expand(4.0, 2.0, 4.0);
-            List<LivingEntity> entidades = this.getWorld().getEntitiesByClass(
-                    LivingEntity.class,
-                    area,
-                    LivingEntity::isAlive
+        if (world instanceof ServerWorld serverWorld) {
+            ItemStack copia = stack.copyWithCount(1);
+            ProjectileEntity.spawnWithVelocity(
+                    (w, owner, s) -> new PocionOscuridadArrojadizaEntity(w, owner, copia),
+                    serverWorld,
+                    stack,
+                    user,
+                    0.0f,
+                    VELOCIDAD_LANZAMIENTO,
+                    1.0f
             );
-            for (LivingEntity entidad : entidades) {
-                PocionOscuridadEfectos.aplicar(entidad);
-            }
-            this.getWorld().sendEntityStatus(this, (byte) 3);
-            this.discard();
         }
+
+        user.incrementStat(Stats.USED.getOrCreateStat(this));
+        stack.decrementUnlessCreative(1, user);
+        return ActionResult.SUCCESS;
+    }
+
+    @Override
+    public ProjectileEntity createEntity(World world, Position pos, ItemStack stack, Direction direction) {
+        PocionOscuridadArrojadizaEntity entity = new PocionOscuridadArrojadizaEntity(
+                BossMod.POCION_OSCURIDAD_ARROJADIZA_ENTITY, world
+        );
+        entity.setPosition(pos.getX(), pos.getY(), pos.getZ());
+        entity.setItem(stack);
+        return entity;
     }
 }
