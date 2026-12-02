@@ -1,0 +1,20 @@
+{
+  "itemGroup.bossmod.bossmod_tab": "BossMod",
+
+  "item.bossmod.totem": "Totem of Resurrection",
+  "item.bossmod.tirachina": "Slingshot",
+  "item.bossmod.bola_de_piedras": "Stone Ball",
+  "item.bossmod.niebla": "Mist",
+  "item.bossmod.flauta_oscura": "Dark Flute",
+  "item.bossmod.serpentina": "Streamer",
+  "item.bossmod.pocion_oscuridad_bebible": "Potion of Darkness",
+  "item.bossmod.pocion_oscuridad_arrojadiza": "Splash Potion of Darkness",
+
+  "entity.bossmod.bola_piedras": "Stone Ball",
+  "entity.bossmod.pocion_oscuridad_arrojadiza": "Splash Potion of Darkness",
+  "entity.item.suv_helicoptero": "SUV Helicopter",
+  "entity.item.deportivo_volador": "Flying Sports Car",
+
+  "key.bossmod.cambiar_modo_vehiculo": "Toggle Vehicle Mode",
+  "category.bossmod.vehiculos": "Hybrid Vehicles"
+}
