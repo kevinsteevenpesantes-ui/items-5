@@ -2,11 +2,11 @@ package com.tuusuario.bossmod.entity;
 
 import com.tuusuario.bossmod.BossMod;
 import com.tuusuario.bossmod.item.PocionOscuridadEfectos;
-import net.minecraft.entity.Entity;
 import net.minecraft.entity.EntityType;
 import net.minecraft.entity.LivingEntity;
 import net.minecraft.entity.projectile.thrown.ThrownItemEntity;
 import net.minecraft.item.Item;
+import net.minecraft.item.ItemStack;
 import net.minecraft.util.hit.HitResult;
 import net.minecraft.util.math.Box;
 import net.minecraft.world.World;
@@ -18,7 +18,7 @@ public class PocionOscuridadArrojadizaEntity extends ThrownItemEntity {
         super(entityType, world);
     }
 
-    public PocionOscuridadArrojadizaEntity(World world, LivingEntity owner, net.minecraft.item.ItemStack stack) {
+    public PocionOscuridadArrojadizaEntity(World world, LivingEntity owner, ItemStack stack) {
         super(BossMod.POCION_OSCURIDAD_ARROJADIZA_ENTITY, owner, world, stack);
     }
 
