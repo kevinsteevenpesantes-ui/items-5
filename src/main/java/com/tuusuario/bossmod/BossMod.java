@@ -66,7 +66,7 @@ public class BossMod implements ModInitializer {
     public static final Item POCION_OSCURIDAD_BEBIBLE = registerItem(
             "pocion_oscuridad_bebible",
             PocionOscuridadBebibleItem::new,
-            new Item.Settings().maxCount(16).food(
+            new Item.Settings().maxCount(1).food(
                     new FoodComponent.Builder().nutrition(0).saturationModifier(0.0f).alwaysEdible().build()
             )
     );
@@ -74,7 +74,7 @@ public class BossMod implements ModInitializer {
     public static final Item POCION_OSCURIDAD_ARROJADIZA = registerItem(
             "pocion_oscuridad_arrojadiza",
             PocionOscuridadArrojadizaItem::new,
-            new Item.Settings().maxCount(16)
+            new Item.Settings().maxCount(1)
     );
 
     public static final EntityType<BolaPiedrasEntity> BOLA_PIEDRAS_ENTITY = registerEntity(
