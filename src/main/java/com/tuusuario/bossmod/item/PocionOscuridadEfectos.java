@@ -5,7 +5,8 @@ import net.minecraft.entity.effect.StatusEffectInstance;
 import net.minecraft.entity.effect.StatusEffects;
 
 public final class PocionOscuridadEfectos {
-    public static final int COLOR_PARTICULAS_OSCURIDAD = 0x3B1152;
+    // Formato ARGB (0xFF = opaco, 8A2BE2 = morado intenso)
+    public static final int COLOR_PARTICULAS_OSCURIDAD = 0xFF8A2BE2;
 
     private PocionOscuridadEfectos() {}
 
