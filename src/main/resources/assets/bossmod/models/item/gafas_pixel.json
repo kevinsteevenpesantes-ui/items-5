@@ -270,14 +270,3 @@
     }
   }
 }
-```[cite: 6]
-
-### 3. Verifica que `items/gafas_pixel.json` exista
-En `src/main/resources/assets/bossmod/items/gafas_pixel.json`:
-```json
-{
-  "model": {
-    "type": "minecraft:model",
-    "model": "bossmod:item/gafas_pixel"
-  }
-}
