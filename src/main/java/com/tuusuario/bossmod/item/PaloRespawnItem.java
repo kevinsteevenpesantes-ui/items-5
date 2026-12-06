@@ -21,7 +21,7 @@ public class PaloRespawnItem extends Item {
     }
 
     @Override
-    public void postHit(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+    public boolean postHit(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         if (!target.getWorld().isClient && target instanceof ServerPlayerEntity targetPlayer) {
             ServerWorld currentWorld = targetPlayer.getServerWorld();
             BlockPos spawnPos = targetPlayer.getSpawnPointPosition();
@@ -68,6 +68,6 @@ public class PaloRespawnItem extends Item {
             );
         }
 
-        super.postHit(stack, target, attacker);
+        return super.postHit(stack, target, attacker);
     }
 }
