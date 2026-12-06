@@ -7,6 +7,7 @@ import com.tuusuario.bossmod.item.BolaPiedrasItem;
 import com.tuusuario.bossmod.item.FlautaOscuraItem;
 import com.tuusuario.bossmod.item.GafasPixelItem;
 import com.tuusuario.bossmod.item.NieblaItem;
+import com.tuusuario.bossmod.item.PaloRespawnItem;
 import com.tuusuario.bossmod.item.PocionOscuridadArrojadizaItem;
 import com.tuusuario.bossmod.item.PocionOscuridadBebibleItem;
 import com.tuusuario.bossmod.item.SerpentinaItem;
@@ -82,6 +83,10 @@ public class BossMod implements ModInitializer {
             "gafas_pixel", GafasPixelItem::new, new Item.Settings().maxCount(1)
     );
 
+    public static final Item PALO_RESPAWN = registerItem(
+            "palo_respawn", PaloRespawnItem::new, new Item.Settings().maxCount(1)
+    );
+
     public static final EntityType<BolaPiedrasEntity> BOLA_PIEDRAS_ENTITY = registerEntity(
             MOD_ID,
             "bola_piedras",
@@ -126,6 +131,7 @@ public class BossMod implements ModInitializer {
                 entries.add(POCION_OSCURIDAD_BEBIBLE);
                 entries.add(POCION_OSCURIDAD_ARROJADIZA);
                 entries.add(GAFAS_PIXEL);
+                entries.add(PALO_RESPAWN);
             })
             .build();
 
