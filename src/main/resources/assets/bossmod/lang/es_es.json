@@ -10,6 +10,9 @@
   "item.bossmod.pocion_oscuridad_bebible": "Poción de Oscuridad",
   "item.bossmod.pocion_oscuridad_arrojadiza": "Poción de Oscuridad Arrojadiza",
   "item.bossmod.gafas_pixel": "Gafas de Sol",
+  "item.bossmod.palo_respawn": "Palo de Respawn",
+
+  "message.bossmod.palo_respawn.teleported": "Has sido enviado a tu último punto de respawn",
 
   "entity.bossmod.bola_piedras": "Bola de Piedras",
   "entity.bossmod.pocion_oscuridad_arrojadiza": "Poción de Oscuridad Arrojadiza",
