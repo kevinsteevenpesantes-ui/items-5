@@ -12,9 +12,13 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.option.KeyBinding;
 import net.minecraft.client.render.entity.FlyingItemEntityRenderer;
 import net.minecraft.client.util.InputUtil;
+import net.minecraft.util.Identifier;
 import org.lwjgl.glfw.GLFW;
 
 public class BossModClient implements ClientModInitializer {
+    public static final KeyBinding.Category VEHICULOS_CATEGORY =
+            KeyBinding.Category.create(Identifier.of(BossMod.MOD_ID, "vehiculos"));
+
     public static KeyBinding keyCambiarModoVehiculo;
     private static boolean ultimoSubir = false;
     private static boolean ultimoBajar = false;
@@ -38,7 +42,7 @@ public class BossModClient implements ClientModInitializer {
                 "key.bossmod.cambiar_modo_vehiculo",
                 InputUtil.Type.KEYSYM,
                 GLFW.GLFW_KEY_V,
-                "category.bossmod.vehiculos"
+                VEHICULOS_CATEGORY
         ));
 
         ClientTickEvents.END_CLIENT_TICK.register(client -> {
@@ -59,7 +63,6 @@ public class BossModClient implements ClientModInitializer {
             boolean subir = InputUtil.isKeyPressed(windowHandle, GLFW.GLFW_KEY_X);
             boolean bajar = InputUtil.isKeyPressed(windowHandle, GLFW.GLFW_KEY_C);
 
-            // Evita que X y C actúen a la vez si ambas se pulsan por error
             if (subir && bajar) {
                 subir = false;
                 bajar = false;
