@@ -22,7 +22,7 @@ public class PaloRespawnItem extends Item {
 
     @Override
     public boolean postHit(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        if (!target.getWorld().isClient && target instanceof ServerPlayerEntity targetPlayer) {
+        if (!target.getWorld().isClient() && target instanceof ServerPlayerEntity targetPlayer) {
             ServerWorld currentWorld = targetPlayer.getServerWorld();
             BlockPos spawnPos = targetPlayer.getSpawnPointPosition();
             RegistryKey<World> spawnDimKey = targetPlayer.getSpawnPointDimension();
