@@ -156,7 +156,7 @@ public class BossMod implements ModInitializer {
 
     @Override
     public void onInitialize() {
-        LOGGER.info("Inicializando BossMod para Minecraft 1.21.4...");
+        LOGGER.info("Inicializando BossMod para Minecraft 26.3...");
 
         Registry.register(Registries.ITEM_GROUP, BOSSMOD_GROUP_KEY, BOSSMOD_GROUP);
 
