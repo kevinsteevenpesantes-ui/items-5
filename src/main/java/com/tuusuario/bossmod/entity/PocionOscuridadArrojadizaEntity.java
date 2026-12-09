@@ -20,7 +20,6 @@ import net.minecraft.world.World;
 import java.util.List;
 
 public class PocionOscuridadArrojadizaEntity extends ThrownItemEntity {
-    // ID del evento de mundo vainilla para salpicadura de pocion arrojadiza
     private static final int EVENTO_SALPICADURA_POCION = 2002;
 
     public PocionOscuridadArrojadizaEntity(EntityType<? extends ThrownItemEntity> entityType, World world) {
@@ -53,14 +52,12 @@ public class PocionOscuridadArrojadizaEntity extends ThrownItemEntity {
                 }
             }
 
-            // 1. Efecto nativo de salpicadura de pocion arrojadiza (espiral de particulas moradas + sonido)
             serverWorld.syncWorldEvent(
                     EVENTO_SALPICADURA_POCION,
                     this.getBlockPos(),
                     0x8A2BE2
             );
 
-            // 2. Particulas moradas extra en el area de impacto y fragmentos de la botella
             EntityEffectParticleEffect particulaMorada = EntityEffectParticleEffect.create(
                     ParticleTypes.ENTITY_EFFECT,
                     PocionOscuridadEfectos.COLOR_PARTICULAS_OSCURIDAD
