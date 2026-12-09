@@ -173,7 +173,6 @@ public class VehiculoHibridoEntity extends Entity {
         boolean bajar = isBajando();
 
         if (piloto instanceof PlayerEntity player) {
-            // W / S (adelante / atras) y A / D (girar izquierda / derecha)
             float adelante = player.forwardSpeed;
             float lado = player.sidewaysSpeed;
 
