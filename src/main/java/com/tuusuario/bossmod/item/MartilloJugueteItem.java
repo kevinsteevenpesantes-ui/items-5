@@ -27,7 +27,6 @@ public class MartilloJugueteItem extends Item {
         if (!target.getWorld().isClient() && target.getWorld() instanceof ServerWorld serverWorld) {
             int idx = serverWorld.random.nextInt(FUNNY_SOUNDS.length);
             SoundEvent sound = FUNNY_SOUNDS[idx];
-
             float pitch = 1.35f + serverWorld.random.nextFloat() * 0.65f;
 
             serverWorld.playSound(
