@@ -3,7 +3,7 @@
   "id": "items",
   "version": "${version}",
   "name": "Items & Vehiculos",
-  "description": "Totem de resurreccion, Tirachina, Bola de Piedras crafteable, Niebla (radio 16), Flauta Oscura, Serpentina y Vehiculos Hibridos para 4 pasajeros en Fabric 26.3.",
+  "description": "Totem de resurreccion, Tirachina, Bola de Piedras, Niebla, Flauta Oscura, Serpentina, Gafas Pixel, Palo de Respawn, Martillo de Juguete y Vehiculos Hibridos para Minecraft 26.3.",
   "authors": [
     "BossMod Team"
   ],
@@ -22,9 +22,9 @@
     "bossmod.mixins.json"
   ],
   "depends": {
-    "fabricloader": ">=0.18.0",
+    "fabricloader": ">=0.19.5",
     "minecraft": "~26.3",
-    "java": ">=21",
+    "java": ">=25",
     "fabric-api": "*"
   }
 }
