@@ -24,11 +24,10 @@ public class MartilloJugueteItem extends Item {
 
     @Override
     public boolean postHit(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        if (!target.getWorld().isClient && target.getWorld() instanceof ServerWorld serverWorld) {
+        if (!target.getWorld().isClient() && target.getWorld() instanceof ServerWorld serverWorld) {
             int idx = serverWorld.random.nextInt(FUNNY_SOUNDS.length);
             SoundEvent sound = FUNNY_SOUNDS[idx];
 
-            // Pitch agudo/variable para dar efecto cómico de martillo de juguete
             float pitch = 1.35f + serverWorld.random.nextFloat() * 0.65f;
 
             serverWorld.playSound(
