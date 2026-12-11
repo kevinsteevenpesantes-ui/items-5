@@ -25,17 +25,21 @@ jobs:
         with:
           gradle-version: 9.6.0
 
-      - name: Resolve dependencies
-        run: gradle dependencies --configuration compileClasspath --console=plain || true
-
-      - name: Inspect 26.3 Minecraft and Fabric classes
+      - name: Inspect common Minecraft 26.3 packages and classes
         run: |
           python3 - << 'EOF'
-          import glob, os, zipfile
+          import os, zipfile
 
           merged_jar = "/home/runner/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged-deobf/26.3/minecraft-merged-deobf-26.3.jar"
-          fabric_jars = sorted(glob.glob(os.path.expanduser("~/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/**/*.jar"), recursive=True))
-
+          prefixes = (
+              "net/minecraft/world/",
+              "net/minecraft/server/",
+              "net/minecraft/network/",
+              "net/minecraft/resources/",
+              "net/minecraft/core/",
+              "net/minecraft/sounds/",
+              "net/minecraft/stats/",
+          )
           keywords = (
               "Item",
               "Player",
@@ -45,42 +49,37 @@ jobs:
               "World",
               "Identifier",
               "ResourceLocation",
-              "KeyMapping",
-              "KeyBinding",
               "Payload",
               "ByteBuf",
               "Sound",
               "Stat",
               "Direction",
               "Position",
-              "InteractionResult",
+              "Vec3",
+              "BlockPos",
+              "Interaction",
               "ActionResult",
               "UseAnim",
               "UseAction",
+              "MobEffect",
+              "Particle",
           )
 
-          def dump_matches(jar_path, label, limit=250):
-              print(f"\n=== {label}: {jar_path} ===")
-              if not os.path.exists(jar_path):
-                  print("JAR not found")
-                  return
-              with zipfile.ZipFile(jar_path, "r") as zf:
-                  classes = sorted(
-                      n[:-6].replace("/", ".")
-                      for n in zf.namelist()
-                      if n.endswith(".class") and "$" not in n
-                  )
-              print(f"Total top-level classes: {len(classes)}")
-              matched = [c for c in classes if any(k in c.split(".")[-1] for k in keywords)]
-              print(f"Matched classes ({len(matched)}):")
-              for c in matched[:limit]:
-                  print(" ", c)
+          if not os.path.exists(merged_jar):
+              print("JAR not found:", merged_jar)
+              raise SystemExit(1)
 
-          dump_matches(merged_jar, "MINECRAFT 26.3 MERGED DEOBF", limit=350)
+          with zipfile.ZipFile(merged_jar, "r") as zf:
+              classes = sorted(
+                  n[:-6].replace("/", ".")
+                  for n in zf.namelist()
+                  if n.endswith(".class") and "$" not in n and n.startswith(prefixes)
+              )
 
-          for fjar in fabric_jars:
-              if any(tag in fjar for tag in ("fabric-key-mapping-api", "fabric-networking-api", "fabric-item-api", "fabric-rendering-v1")):
-                  dump_matches(fjar, "FABRIC API JAR", limit=120)
+          matched = [c for c in classes if any(k in c.split(".")[-1] for k in keywords)]
+          print(f"Total matched classes in common prefixes: {len(matched)}")
+          for c in matched:
+              print(" ", c)
           EOF
 
       - name: Build mod jar
