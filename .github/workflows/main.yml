@@ -25,6 +25,9 @@ jobs:
         with:
           gradle-version: 9.6.0
 
+      - name: Check compileClasspath dependencies
+        run: gradle dependencies --configuration compileClasspath --refresh-dependencies --stacktrace
+
       - name: Build mod jar
         run: gradle build --stacktrace
 
