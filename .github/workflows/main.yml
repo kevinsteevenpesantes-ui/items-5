@@ -25,53 +25,62 @@ jobs:
         with:
           gradle-version: 9.6.0
 
-      - name: Inspect compileClasspath jars and packages
-        run: |
-          CP=$(gradle -q printClasspath || true)
-          if [ -z "$CP" ]; then
-            echo "=== Gradle dependencies (compileClasspath) ==="
-            gradle dependencies --configuration compileClasspath --console=plain || true
-            echo "=== Searching cached jars in ~/.gradle ==="
-            find "$HOME/.gradle/caches" -name "*.jar" | sort
-          fi
+      - name: Resolve dependencies
+        run: gradle dependencies --configuration compileClasspath --console=plain || true
 
-      - name: List Minecraft & Fabric classes from jars
+      - name: Inspect 26.3 Minecraft and Fabric classes
         run: |
           python3 - << 'EOF'
           import glob, os, zipfile
 
-          jars = sorted(glob.glob(os.path.expanduser("~/.gradle/caches/**/*.jar"), recursive=True))
-          print(f"Found {len(jars)} jars in gradle cache")
+          merged_jar = "/home/runner/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged-deobf/26.3/minecraft-merged-deobf-26.3.jar"
+          fabric_jars = sorted(glob.glob(os.path.expanduser("~/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/**/*.jar"), recursive=True))
 
-          interesting_prefixes = (
-              "net/minecraft/world/",
-              "net/minecraft/server/",
-              "net/minecraft/client/",
-              "net/minecraft/network/",
-              "net/minecraft/resources/",
-              "net/minecraft/core/",
-              "net/minecraft/sounds/",
-              "net/minecraft/stats/",
-              "net/fabricmc/fabric/api/",
+          keywords = (
+              "Item",
+              "Player",
+              "LivingEntity",
+              "Projectile",
+              "Level",
+              "World",
+              "Identifier",
+              "ResourceLocation",
+              "KeyMapping",
+              "KeyBinding",
+              "Payload",
+              "ByteBuf",
+              "Sound",
+              "Stat",
+              "Direction",
+              "Position",
+              "InteractionResult",
+              "ActionResult",
+              "UseAnim",
+              "UseAction",
           )
 
-          seen_packages = set()
-          for jar_path in jars:
-              try:
-                  with zipfile.ZipFile(jar_path, "r") as zf:
-                      names = zf.namelist()
-                      if any(n.startswith("net/minecraft/") or n.startswith("net/fabricmc/") for n in names):
-                          print("JAR:", jar_path)
-                          for n in names:
-                              if n.endswith(".class") and n.startswith(interesting_prefixes):
-                                  pkg = "/".join(n.split("/")[:-1]).replace("/", ".")
-                                  seen_packages.add(pkg)
-              except Exception:
-                  pass
+          def dump_matches(jar_path, label, limit=250):
+              print(f"\n=== {label}: {jar_path} ===")
+              if not os.path.exists(jar_path):
+                  print("JAR not found")
+                  return
+              with zipfile.ZipFile(jar_path, "r") as zf:
+                  classes = sorted(
+                      n[:-6].replace("/", ".")
+                      for n in zf.namelist()
+                      if n.endswith(".class") and "$" not in n
+                  )
+              print(f"Total top-level classes: {len(classes)}")
+              matched = [c for c in classes if any(k in c.split(".")[-1] for k in keywords)]
+              print(f"Matched classes ({len(matched)}):")
+              for c in matched[:limit]:
+                  print(" ", c)
 
-          print("\n=== Discovered packages ===")
-          for pkg in sorted(seen_packages):
-              print(pkg)
+          dump_matches(merged_jar, "MINECRAFT 26.3 MERGED DEOBF", limit=350)
+
+          for fjar in fabric_jars:
+              if any(tag in fjar for tag in ("fabric-key-mapping-api", "fabric-networking-api", "fabric-item-api", "fabric-rendering-v1")):
+                  dump_matches(fjar, "FABRIC API JAR", limit=120)
           EOF
 
       - name: Build mod jar
