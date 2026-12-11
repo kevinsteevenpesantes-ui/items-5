@@ -1,74 +1,72 @@
 package com.tuusuario.bossmod.item;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.item.consume.UseAction;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.math.Box;
-import net.minecraft.world.World;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.ItemUseAnimation;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
 
 import java.util.List;
 
 public class FlautaOscuraItem extends Item {
     private static final float[] NOTAS_PITCH = {0.75f, 0.89f, 1.0f, 1.12f, 1.33f};
 
-    public FlautaOscuraItem(Settings settings) {
+    public FlautaOscuraItem(Item.Properties settings) {
         super(settings);
     }
 
     @Override
-    public ActionResult use(World world, PlayerEntity user, Hand hand) {
-        ItemStack stack = user.getStackInHand(hand);
-        user.setCurrentHand(hand);
+    public InteractionResult use(Level world, Player user, InteractionHand hand) {
+        ItemStack stack = user.getItemInHand(hand);
+        user.startUsingItem(hand);
 
-        if (!world.isClient) {
-            int notaIndex = world.random.nextInt(NOTAS_PITCH.length);
+        if (!world.isClientSide() && world instanceof ServerLevel serverWorld) {
+            int notaIndex = serverWorld.random.nextInt(NOTAS_PITCH.length);
             float pitch = NOTAS_PITCH[notaIndex];
 
-            world.playSound(null, user.getX(), user.getY(), user.getZ(),
-                    SoundEvents.BLOCK_NOTE_BLOCK_FLUTE.value(), SoundCategory.PLAYERS, 1.5f, pitch);
+            serverWorld.playSound(null, user.getX(), user.getY(), user.getZ(),
+                    SoundEvents.NOTE_BLOCK_FLUTE.value(), SoundSource.PLAYERS, 1.5f, pitch);
 
-            if (world instanceof ServerWorld serverWorld) {
-                serverWorld.spawnParticles(ParticleTypes.NOTE,
-                        user.getX(), user.getEyeY() + 0.3, user.getZ(),
-                        5, 0.4, 0.2, 0.4, notaIndex / 24.0);
-            }
+            serverWorld.sendParticles(ParticleTypes.NOTE,
+                    user.getX(), user.getEyeY() + 0.3, user.getZ(),
+                    5, 0.4, 0.2, 0.4, notaIndex / 24.0);
 
-            Box area = user.getBoundingBox().expand(8.0);
-            List<LivingEntity> entidades = world.getEntitiesByClass(LivingEntity.class, area, e -> e != user);
+            AABB area = user.getBoundingBox().inflate(8.0);
+            List<LivingEntity> entidades = serverWorld.getEntitiesOfClass(LivingEntity.class, area, e -> e != user);
             for (LivingEntity entidad : entidades) {
-                if (entidad instanceof PlayerEntity aliado) {
-                    aliado.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 160, 0));
-                    aliado.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 80, 0));
+                if (entidad instanceof Player aliado) {
+                    aliado.addEffect(new MobEffectInstance(MobEffects.SPEED, 160, 0));
+                    aliado.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 80, 0));
                 } else {
                     double dx = entidad.getX() - user.getX();
                     double dz = entidad.getZ() - user.getZ();
-                    entidad.takeKnockback(0.6, -dx, -dz);
+                    entidad.knockback(0.6, -dx, -dz);
                 }
             }
-            user.addStatusEffect(new StatusEffectInstance(StatusEffects.SPEED, 160, 0));
-            user.getItemCooldownManager().set(stack, 25);
+            user.addEffect(new MobEffectInstance(MobEffects.SPEED, 160, 0));
+            user.getCooldowns().addCooldown(stack, 25);
         }
 
-        return ActionResult.CONSUME;
+        return InteractionResult.CONSUME;
     }
 
     @Override
-    public UseAction getUseAction(ItemStack stack) {
-        return UseAction.TOOT_HORN;
+    public ItemUseAnimation getUseAnimation(ItemStack stack) {
+        return ItemUseAnimation.TOOT_HORN;
     }
 
     @Override
-    public int getMaxUseTime(ItemStack stack, LivingEntity user) {
+    public int getUseDuration(ItemStack stack, LivingEntity user) {
         return 30;
     }
 }
