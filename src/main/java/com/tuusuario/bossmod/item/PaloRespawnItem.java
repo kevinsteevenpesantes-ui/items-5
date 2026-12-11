@@ -1,53 +1,54 @@
 package com.tuusuario.bossmod.item;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.RegistryKey;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.math.BlockPos;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.core.BlockPos;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.ResourceKey;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.Set;
 
 public class PaloRespawnItem extends Item {
-    public PaloRespawnItem(Settings settings) {
+    public PaloRespawnItem(Item.Properties settings) {
         super(settings);
     }
 
     @Override
-    public boolean postHit(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        if (!target.getWorld().isClient() && target instanceof ServerPlayerEntity targetPlayer) {
-            ServerWorld currentWorld = targetPlayer.getServerWorld();
-            BlockPos spawnPos = targetPlayer.getSpawnPointPosition();
-            RegistryKey<World> spawnDimKey = targetPlayer.getSpawnPointDimension();
+    public void postHurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+        if (!target.level().isClientSide() && target instanceof ServerPlayer targetPlayer) {
+            ServerLevel currentWorld = targetPlayer.level();
+            var respawnConfig = targetPlayer.getRespawnConfig();
+            BlockPos spawnPos = respawnConfig != null ? respawnConfig.pos() : null;
+            ResourceKey<Level> spawnDimKey = respawnConfig != null ? respawnConfig.dimension() : Level.OVERWORLD;
 
-            ServerWorld destinationWorld = currentWorld.getServer().getWorld(spawnDimKey);
+            ServerLevel destinationWorld = currentWorld.getServer().getLevel(spawnDimKey);
             if (destinationWorld == null) {
-                destinationWorld = currentWorld.getServer().getOverworld();
+                destinationWorld = currentWorld.getServer().overworld();
             }
 
-            Vec3d targetCoords;
+            Vec3 targetCoords;
             if (spawnPos != null) {
-                targetCoords = Vec3d.ofBottomCenter(spawnPos).add(0.0, 1.0, 0.0);
+                targetCoords = Vec3.atBottomCenterOf(spawnPos).add(0.0, 1.0, 0.0);
             } else {
-                BlockPos worldSpawn = destinationWorld.getSpawnPos();
-                targetCoords = Vec3d.ofBottomCenter(worldSpawn);
+                BlockPos worldSpawn = destinationWorld.getRespawnData().pos();
+                targetCoords = Vec3.atBottomCenterOf(worldSpawn);
             }
 
-            targetPlayer.teleport(
+            targetPlayer.teleportTo(
                     destinationWorld,
                     targetCoords.x,
                     targetCoords.y,
                     targetCoords.z,
                     Set.of(),
-                    targetPlayer.getYaw(),
-                    targetPlayer.getPitch(),
+                    targetPlayer.getYRot(),
+                    targetPlayer.getXRot(),
                     false
             );
 
@@ -56,18 +57,16 @@ public class PaloRespawnItem extends Item {
                     targetCoords.x,
                     targetCoords.y,
                     targetCoords.z,
-                    SoundEvents.ENTITY_ENDERMAN_TELEPORT,
-                    SoundCategory.PLAYERS,
+                    SoundEvents.ENDERMAN_TELEPORT,
+                    SoundSource.PLAYERS,
                     1.0f,
                     1.0f
             );
 
-            targetPlayer.sendMessage(
-                    Text.translatable("message.bossmod.palo_respawn.teleported"),
+            targetPlayer.sendSystemMessage(
+                    Component.translatable("message.bossmod.palo_respawn.teleported"),
                     true
             );
         }
-
-        return super.postHit(stack, target, attacker);
     }
 }
