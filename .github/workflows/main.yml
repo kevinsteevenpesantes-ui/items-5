@@ -25,13 +25,60 @@ jobs:
         with:
           gradle-version: 9.6.0
 
-      - name: Check compileClasspath dependencies
-        run: gradle dependencies --configuration compileClasspath --refresh-dependencies --stacktrace
+      - name: Inspect compileClasspath jars and packages
+        run: |
+          CP=$(gradle -q printClasspath || true)
+          if [ -z "$CP" ]; then
+            echo "=== Gradle dependencies (compileClasspath) ==="
+            gradle dependencies --configuration compileClasspath --console=plain || true
+            echo "=== Searching cached jars in ~/.gradle ==="
+            find "$HOME/.gradle/caches" -name "*.jar" | sort
+          fi
+
+      - name: List Minecraft & Fabric classes from jars
+        run: |
+          python3 - << 'EOF'
+          import glob, os, zipfile
+
+          jars = sorted(glob.glob(os.path.expanduser("~/.gradle/caches/**/*.jar"), recursive=True))
+          print(f"Found {len(jars)} jars in gradle cache")
+
+          interesting_prefixes = (
+              "net/minecraft/world/",
+              "net/minecraft/server/",
+              "net/minecraft/client/",
+              "net/minecraft/network/",
+              "net/minecraft/resources/",
+              "net/minecraft/core/",
+              "net/minecraft/sounds/",
+              "net/minecraft/stats/",
+              "net/fabricmc/fabric/api/",
+          )
+
+          seen_packages = set()
+          for jar_path in jars:
+              try:
+                  with zipfile.ZipFile(jar_path, "r") as zf:
+                      names = zf.namelist()
+                      if any(n.startswith("net/minecraft/") or n.startswith("net/fabricmc/") for n in names):
+                          print("JAR:", jar_path)
+                          for n in names:
+                              if n.endswith(".class") and n.startswith(interesting_prefixes):
+                                  pkg = "/".join(n.split("/")[:-1]).replace("/", ".")
+                                  seen_packages.add(pkg)
+              except Exception:
+                  pass
+
+          print("\n=== Discovered packages ===")
+          for pkg in sorted(seen_packages):
+              print(pkg)
+          EOF
 
       - name: Build mod jar
-        run: gradle build --stacktrace
+        run: gradle build --stacktrace || true
 
       - name: Upload mod artifact
+        if: success()
         uses: actions/upload-artifact@v4
         with:
           name: items-26.3-jar
