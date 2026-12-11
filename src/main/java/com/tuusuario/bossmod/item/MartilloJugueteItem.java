@@ -1,30 +1,30 @@
 package com.tuusuario.bossmod.item;
 
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvent;
-import net.minecraft.sound.SoundEvents;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvent;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 public class MartilloJugueteItem extends Item {
     private static final SoundEvent[] FUNNY_SOUNDS = new SoundEvent[]{
-            SoundEvents.ENTITY_CHICKEN_HURT,
-            SoundEvents.ENTITY_PIG_HURT,
-            SoundEvents.ENTITY_GOAT_SCREAMING_HURT,
-            SoundEvents.BLOCK_SLIME_BLOCK_HIT,
-            SoundEvents.ENTITY_ITEM_PICKUP
+            SoundEvents.CHICKEN_HURT,
+            SoundEvents.PIG_HURT,
+            SoundEvents.GOAT_SCREAMING_HURT,
+            SoundEvents.SLIME_BLOCK_HIT,
+            SoundEvents.ITEM_PICKUP
     };
 
-    public MartilloJugueteItem(Settings settings) {
+    public MartilloJugueteItem(Item.Properties settings) {
         super(settings);
     }
 
     @Override
-    public boolean postHit(ItemStack stack, LivingEntity target, LivingEntity attacker) {
-        if (!target.getWorld().isClient() && target.getWorld() instanceof ServerWorld serverWorld) {
+    public void postHurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
+        if (!target.level().isClientSide() && target.level() instanceof ServerLevel serverWorld) {
             int idx = serverWorld.random.nextInt(FUNNY_SOUNDS.length);
             SoundEvent sound = FUNNY_SOUNDS[idx];
             float pitch = 1.35f + serverWorld.random.nextFloat() * 0.65f;
@@ -32,18 +32,18 @@ public class MartilloJugueteItem extends Item {
             serverWorld.playSound(
                     null,
                     target.getX(),
-                    target.getY() + target.getHeight() * 0.6,
+                    target.getY() + target.getBbHeight() * 0.6,
                     target.getZ(),
                     sound,
-                    SoundCategory.PLAYERS,
+                    SoundSource.PLAYERS,
                     1.2f,
                     pitch
             );
 
-            serverWorld.spawnParticles(
+            serverWorld.sendParticles(
                     ParticleTypes.HAPPY_VILLAGER,
                     target.getX(),
-                    target.getY() + target.getHeight() * 0.7,
+                    target.getY() + target.getBbHeight() * 0.7,
                     target.getZ(),
                     8,
                     0.35,
@@ -52,7 +52,5 @@ public class MartilloJugueteItem extends Item {
                     0.05
             );
         }
-
-        return super.postHit(stack, target, attacker);
     }
 }
