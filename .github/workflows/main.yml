@@ -25,12 +25,21 @@ jobs:
         with:
           gradle-version: 9.6.0
 
-      - name: Inspect common Minecraft 26.3 packages and classes
+      - name: Resolve dependencies
+        run: gradle dependencies --configuration compileClasspath --console=plain || true
+
+      - name: Inspect cached Minecraft & Fabric jars
         run: |
           python3 - << 'EOF'
-          import os, zipfile
+          import glob, os, zipfile
 
-          merged_jar = "/home/runner/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged-deobf/26.3/minecraft-merged-deobf-26.3.jar"
+          home = os.path.expanduser("~")
+          jars = sorted(glob.glob(os.path.join(home, ".gradle/caches/**/*.jar"), recursive=True))
+          mc_jars = [j for j in jars if "minecraft" in os.path.basename(j).lower()]
+          print("Minecraft jars found:", len(mc_jars))
+          for j in mc_jars:
+              print(" ", j)
+
           prefixes = (
               "net/minecraft/world/",
               "net/minecraft/server/",
@@ -65,21 +74,21 @@ jobs:
               "Particle",
           )
 
-          if not os.path.exists(merged_jar):
-              print("JAR not found:", merged_jar)
-              raise SystemExit(1)
-
-          with zipfile.ZipFile(merged_jar, "r") as zf:
-              classes = sorted(
-                  n[:-6].replace("/", ".")
-                  for n in zf.namelist()
-                  if n.endswith(".class") and "$" not in n and n.startswith(prefixes)
-              )
-
-          matched = [c for c in classes if any(k in c.split(".")[-1] for k in keywords)]
-          print(f"Total matched classes in common prefixes: {len(matched)}")
-          for c in matched:
-              print(" ", c)
+          for jar_path in mc_jars:
+              try:
+                  with zipfile.ZipFile(jar_path, "r") as zf:
+                      classes = sorted(
+                          n[:-6].replace("/", ".")
+                          for n in zf.namelist()
+                          if n.endswith(".class") and "$" not in n and n.startswith(prefixes)
+                      )
+                      if classes:
+                          matched = [c for c in classes if any(k in c.split(".")[-1] for k in keywords)]
+                          print(f"\n=== {jar_path} (matched: {len(matched)}) ===")
+                          for c in matched[:250]:
+                              print(" ", c)
+              except Exception as e:
+                  print("Error reading", jar_path, ":", e)
           EOF
 
       - name: Build mod jar
