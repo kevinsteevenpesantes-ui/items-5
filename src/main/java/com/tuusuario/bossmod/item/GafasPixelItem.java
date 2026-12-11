@@ -1,17 +1,17 @@
 package com.tuusuario.bossmod.item;
 
-import net.minecraft.component.DataComponentTypes;
-import net.minecraft.component.type.EquippableComponent;
-import net.minecraft.entity.EquipmentSlot;
-import net.minecraft.item.Item;
-import net.minecraft.sound.SoundEvents;
+import net.minecraft.core.component.DataComponents;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.world.entity.EquipmentSlot;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.equipment.Equippable;
 
 public class GafasPixelItem extends Item {
-    public GafasPixelItem(Settings settings) {
+    public GafasPixelItem(Item.Properties settings) {
         super(settings.component(
-                DataComponentTypes.EQUIPPABLE,
-                EquippableComponent.builder(EquipmentSlot.HEAD)
-                        .equipSound(SoundEvents.ITEM_ARMOR_EQUIP_GENERIC)
+                DataComponents.EQUIPPABLE,
+                Equippable.builder(EquipmentSlot.HEAD)
+                        .setEquipSound(SoundEvents.ARMOR_EQUIP_GENERIC)
                         .build()
         ));
     }
