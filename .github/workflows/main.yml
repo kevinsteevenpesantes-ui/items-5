@@ -28,67 +28,33 @@ jobs:
       - name: Resolve dependencies
         run: gradle dependencies --configuration compileClasspath --console=plain || true
 
-      - name: Inspect cached Minecraft & Fabric jars
+      - name: Inspect 26.3 items, player, projectile, and level classes
         run: |
           python3 - << 'EOF'
-          import glob, os, zipfile
+          import os, zipfile
 
-          home = os.path.expanduser("~")
-          jars = sorted(glob.glob(os.path.join(home, ".gradle/caches/**/*.jar"), recursive=True))
-          mc_jars = [j for j in jars if "minecraft" in os.path.basename(j).lower()]
-          print("Minecraft jars found:", len(mc_jars))
-          for j in mc_jars:
-              print(" ", j)
-
+          merged_jar = "/home/runner/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged-deobf/26.3/minecraft-merged-deobf-26.3.jar"
           prefixes = (
-              "net/minecraft/world/",
-              "net/minecraft/server/",
-              "net/minecraft/network/",
-              "net/minecraft/resources/",
-              "net/minecraft/core/",
-              "net/minecraft/sounds/",
-              "net/minecraft/stats/",
-          )
-          keywords = (
-              "Item",
-              "Player",
-              "LivingEntity",
-              "Projectile",
-              "Level",
-              "World",
-              "Identifier",
-              "ResourceLocation",
-              "Payload",
-              "ByteBuf",
-              "Sound",
-              "Stat",
-              "Direction",
-              "Position",
-              "Vec3",
-              "BlockPos",
-              "Interaction",
-              "ActionResult",
-              "UseAnim",
-              "UseAction",
-              "MobEffect",
-              "Particle",
+              "net/minecraft/world/item/",
+              "net/minecraft/world/entity/player/",
+              "net/minecraft/world/entity/projectile/",
+              "net/minecraft/world/level/",
           )
 
-          for jar_path in mc_jars:
-              try:
-                  with zipfile.ZipFile(jar_path, "r") as zf:
-                      classes = sorted(
-                          n[:-6].replace("/", ".")
-                          for n in zf.namelist()
-                          if n.endswith(".class") and "$" not in n and n.startswith(prefixes)
-                      )
-                      if classes:
-                          matched = [c for c in classes if any(k in c.split(".")[-1] for k in keywords)]
-                          print(f"\n=== {jar_path} (matched: {len(matched)}) ===")
-                          for c in matched[:250]:
-                              print(" ", c)
-              except Exception as e:
-                  print("Error reading", jar_path, ":", e)
+          if not os.path.exists(merged_jar):
+              print("JAR not found:", merged_jar)
+              raise SystemExit(1)
+
+          with zipfile.ZipFile(merged_jar, "r") as zf:
+              for p in prefixes:
+                  classes = sorted(
+                      n[:-6].replace("/", ".")
+                      for n in zf.namelist()
+                      if n.endswith(".class") and "$" not in n and n.startswith(p)
+                  )
+                  print(f"\n=== {p} ({len(classes)}) ===")
+                  for c in classes[:120]:
+                      print(" ", c)
           EOF
 
       - name: Build mod jar
