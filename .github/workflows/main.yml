@@ -25,17 +25,9 @@ jobs:
         with:
           gradle-version: 9.6.0
 
-      - name: Inspect Loom JARs and 26.3 HUD classes
+      - name: Inspect compile classpath JARs
         run: |
-          echo "=== Searching JARs in /home/runner/.gradle ==="
-          find /home/runner/.gradle -name "*.jar" ! -name "*-sources.jar" | grep -iE "loom|minecraft|fabric" | head -n 40
-
-          TARGET_JAR=$(find /home/runner/.gradle -name "*.jar" ! -name "*-sources.jar" | grep -iE "minecraft|client" | head -n 1)
-          echo "TARGET_JAR=$TARGET_JAR"
-          if [ -n "$TARGET_JAR" ]; then
-            echo "=== Matching classes in TARGET_JAR ==="
-            jar tf "$TARGET_JAR" | grep -iE "hud|totem|gamerenderer|gui" | head -n 50
-          fi
+          gradle dependencies --configuration compileClasspath --console=plain | grep -iE "minecraft|fabric|loom|render|hud|gui" | head -n 60 || true
 
       - name: Build mod jar
         run: |
