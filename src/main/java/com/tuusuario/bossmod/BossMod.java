@@ -17,7 +17,6 @@ import com.tuusuario.bossmod.item.TotemItem;
 import com.tuusuario.bossmod.network.ToggleModoVehiculoPayload;
 import com.tuusuario.bossmod.network.TotemAnimacionPayload;
 import net.fabricmc.api.ModInitializer;
-import net.fabricmc.fabric.api.itemgroup.v1.FabricItemGroup;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.Registry;
@@ -123,7 +122,7 @@ public class BossMod implements ModInitializer {
     public static final ResourceKey<CreativeModeTab> BOSSMOD_GROUP_KEY =
             ResourceKey.create(Registries.CREATIVE_MODE_TAB, Identifier.fromNamespaceAndPath(MOD_ID, "bossmod_tab"));
 
-    public static final CreativeModeTab BOSSMOD_GROUP = FabricItemGroup.builder()
+    public static final CreativeModeTab BOSSMOD_GROUP = CreativeModeTab.builder(CreativeModeTab.Row.TOP, 0)
             .icon(() -> new ItemStack(TOTEM))
             .title(Component.translatable("itemGroup.bossmod.bossmod_tab"))
             .displayItems((displayContext, entries) -> {
