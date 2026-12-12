@@ -34,14 +34,11 @@ jobs:
       - name: Inspect Fabric HUD API signatures
         if: always()
         run: |
-          RENDER_JAR=$(find /home/runner/.gradle -name "fabric-rendering-v1-*.jar" ! -name "*-sources.jar" | head -n 1)
-          echo "RENDER_JAR=$RENDER_JAR"
-          if [ -n "$RENDER_JAR" ]; then
-            javap -cp "$RENDER_JAR" -p \
-              net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry \
-              net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement \
-              net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements || true
-          fi
+          RENDER_JAR="/home/runner/.gradle/caches/modules-2/files-2.1/net.fabricmc.fabric-api/fabric-rendering-v1/27.0.14+901a437c5d/b7b356249f2c16fa58410e8c7694c75f0468a403/fabric-rendering-v1-27.0.14+901a437c5d.jar"
+          javap -cp "$RENDER_JAR" -p \
+            net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry \
+            net.fabricmc.fabric.api.client.rendering.v1.hud.HudElement \
+            net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements || true
 
       - name: Upload mod artifact
         if: success()
