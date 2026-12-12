@@ -35,7 +35,7 @@ public class SerpentinaItem extends Item {
             Vec3 origen = user.getEyePosition().add(mirada.scale(0.8));
 
             serverWorld.playSound(null, user.getX(), user.getY(), user.getZ(),
-                    SoundEvents.FIREWORK_ROCKET_BLAST.value(), SoundSource.PLAYERS, 0.7f, 1.6f);
+                    SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.PLAYERS, 0.7f, 1.6f);
 
             for (int i = 0; i < 35; i++) {
                 int color = COLORES_CONFETI[serverWorld.getRandom().nextInt(COLORES_CONFETI.length)];
