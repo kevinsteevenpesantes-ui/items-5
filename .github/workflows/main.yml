@@ -25,18 +25,17 @@ jobs:
         with:
           gradle-version: 9.6.0
 
-      - name: Resolve dependencies
-        run: gradle dependencies --configuration compileClasspath --console=plain || true
-
       - name: Build mod jar
         run: |
           gradle build --stacktrace
           echo "=== Files in build/libs ==="
-          ls -la build/libs || true
+          ls -la build/libs
 
       - name: Upload mod artifact
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: mod-26.3-jar
-          path: build/libs/*.jar
+          name: items-26.3-jar
+          path: |
+            build/libs/items-*.jar
+            !build/libs/*-sources.jar
