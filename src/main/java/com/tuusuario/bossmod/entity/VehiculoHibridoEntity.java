@@ -101,7 +101,6 @@ public class VehiculoHibridoEntity extends Entity {
         return isModoVuelo();
     }
 
-    @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
         if (player.isSecondaryUseActive()) {
             return InteractionResult.PASS;
