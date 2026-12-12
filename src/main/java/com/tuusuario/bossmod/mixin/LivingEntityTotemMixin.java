@@ -3,16 +3,16 @@ package com.tuusuario.bossmod.mixin;
 import com.tuusuario.bossmod.BossMod;
 import com.tuusuario.bossmod.network.TotemAnimacionPayload;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
-import net.minecraft.entity.EntityStatuses;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.effect.StatusEffectInstance;
-import net.minecraft.entity.effect.StatusEffects;
-import net.minecraft.item.ItemStack;
-import net.minecraft.registry.tag.DamageTypeTags;
-import net.minecraft.server.network.ServerPlayerEntity;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.util.Hand;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.tags.DamageTypeTags;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.EntityEvent;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
@@ -21,15 +21,15 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 @Mixin(LivingEntity.class)
 public abstract class LivingEntityTotemMixin {
 
-    @Inject(method = "damage", at = @At("HEAD"), cancellable = true, require = 0)
-    private void bossmod$activarTotemSoloAlMorir(ServerWorld world, DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
+    @Inject(method = "hurtServer", at = @At("HEAD"), cancellable = true, require = 0)
+    private void bossmod$activarTotemSoloAlMorir(ServerLevel world, DamageSource source, float amount, CallbackInfoReturnable<Boolean> cir) {
         LivingEntity self = (LivingEntity) (Object) this;
 
-        if (self.getWorld().isClient || amount <= 0.0f) {
+        if (self.level().isClientSide() || amount <= 0.0f) {
             return;
         }
 
-        if (source.isIn(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
+        if (source.is(DamageTypeTags.BYPASSES_INVULNERABILITY)) {
             return;
         }
 
@@ -38,9 +38,9 @@ public abstract class LivingEntityTotemMixin {
         }
 
         ItemStack stackUsado = null;
-        for (Hand hand : Hand.values()) {
-            ItemStack stack = self.getStackInHand(hand);
-            if (stack.isOf(BossMod.TOTEM)) {
+        for (InteractionHand hand : InteractionHand.values()) {
+            ItemStack stack = self.getItemInHand(hand);
+            if (stack.is(BossMod.TOTEM)) {
                 stackUsado = stack;
                 break;
             }
@@ -53,22 +53,22 @@ public abstract class LivingEntityTotemMixin {
         ItemStack stackAnimacion = stackUsado.copy();
         stackAnimacion.setCount(1);
 
-        world.sendEntityStatus(self, EntityStatuses.USE_TOTEM_OF_UNDYING);
-        if (self instanceof ServerPlayerEntity player) {
+        world.broadcastEntityEvent(self, EntityEvent.PROTECTED_FROM_DEATH);
+        if (self instanceof ServerPlayer player) {
             ServerPlayNetworking.send(player, new TotemAnimacionPayload(stackAnimacion));
         }
 
-        stackUsado.decrement(1);
+        stackUsado.shrink(1);
 
         self.setHealth(1.0f);
-        self.clearStatusEffects();
+        self.removeAllEffects();
 
         // Fuerza II por 20s (400 ticks), Resistencia IV por 15s (300 ticks),
         // Regeneracion II por 1 min (1200 ticks), Absorcion V por 1 min (1200 ticks)
-        self.addStatusEffect(new StatusEffectInstance(StatusEffects.STRENGTH, 400, 1, false, false, true));
-        self.addStatusEffect(new StatusEffectInstance(StatusEffects.RESISTANCE, 300, 3, false, false, true));
-        self.addStatusEffect(new StatusEffectInstance(StatusEffects.REGENERATION, 1200, 1, false, false, true));
-        self.addStatusEffect(new StatusEffectInstance(StatusEffects.ABSORPTION, 1200, 4, false, false, true));
+        self.addEffect(new MobEffectInstance(MobEffects.STRENGTH, 400, 1, false, false, true));
+        self.addEffect(new MobEffectInstance(MobEffects.RESISTANCE, 300, 3, false, false, true));
+        self.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 1200, 1, false, false, true));
+        self.addEffect(new MobEffectInstance(MobEffects.ABSORPTION, 1200, 4, false, false, true));
 
         cir.setReturnValue(false);
     }
