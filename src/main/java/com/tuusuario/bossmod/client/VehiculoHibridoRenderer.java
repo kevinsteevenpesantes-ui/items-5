@@ -1,13 +1,13 @@
 package com.tuusuario.bossmod.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import com.tuusuario.bossmod.BossMod;
 import com.tuusuario.bossmod.entity.VehiculoHibridoEntity;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
-import net.minecraft.client.renderer.state.CameraRenderState;
+import net.minecraft.util.Mth;
+import org.joml.Matrix4f;
 
 public class VehiculoHibridoRenderer extends EntityRenderer<VehiculoHibridoEntity, VehiculoHibridoRenderState> {
 
@@ -30,11 +30,11 @@ public class VehiculoHibridoRenderer extends EntityRenderer<VehiculoHibridoEntit
     }
 
     @Override
-    public void submit(VehiculoHibridoRenderState state, PoseStack matrices, SubmitNodeCollector collector, CameraRenderState cameraRenderState) {
-        super.submit(state, matrices, collector, cameraRenderState);
+    public void submit(VehiculoHibridoRenderState state, PoseStack matrices, SubmitNodeCollector collector) {
+        super.submit(state, matrices, collector);
 
         matrices.pushPose();
-        matrices.mulPose(Axis.YP.rotationDegrees(-state.yaw));
+        matrices.mulPose(new Matrix4f().rotateY(-state.yaw * Mth.DEG_TO_RAD));
         matrices.popPose();
     }
 }
