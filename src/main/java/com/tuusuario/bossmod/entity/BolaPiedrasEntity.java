@@ -1,36 +1,36 @@
 package com.tuusuario.bossmod.entity;
 
 import com.tuusuario.bossmod.BossMod;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.projectile.thrown.ThrownItemEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.hit.EntityHitResult;
-import net.minecraft.util.hit.HitResult;
-import net.minecraft.world.World;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.HitResult;
 
-public class BolaPiedrasEntity extends ThrownItemEntity {
+public class BolaPiedrasEntity extends ThrowableItemProjectile {
     private float dano = 4.5f;
 
-    public BolaPiedrasEntity(EntityType<? extends ThrownItemEntity> entityType, World world) {
+    public BolaPiedrasEntity(EntityType<? extends ThrowableItemProjectile> entityType, Level world) {
         super(entityType, world);
     }
 
-    public BolaPiedrasEntity(World world, LivingEntity owner, ItemStack stack) {
+    public BolaPiedrasEntity(Level world, LivingEntity owner, ItemStack stack) {
         super(BossMod.BOLA_PIEDRAS_ENTITY, owner, world, stack);
     }
 
-    public BolaPiedrasEntity(World world, LivingEntity owner) {
+    public BolaPiedrasEntity(Level world, LivingEntity owner) {
         super(BossMod.BOLA_PIEDRAS_ENTITY, owner, world, new ItemStack(BossMod.BOLA_DE_PIEDRAS));
     }
 
-    public BolaPiedrasEntity(World world, LivingEntity owner, float dano) {
+    public BolaPiedrasEntity(Level world, LivingEntity owner, float dano) {
         super(BossMod.BOLA_PIEDRAS_ENTITY, owner, world, new ItemStack(BossMod.BOLA_DE_PIEDRAS));
         this.dano = dano;
     }
@@ -41,25 +41,25 @@ public class BolaPiedrasEntity extends ThrownItemEntity {
     }
 
     @Override
-    protected void onEntityHit(EntityHitResult entityHitResult) {
-        super.onEntityHit(entityHitResult);
+    protected void onHitEntity(EntityHitResult entityHitResult) {
+        super.onHitEntity(entityHitResult);
         Entity target = entityHitResult.getEntity();
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
-            target.damage(serverWorld, this.getDamageSources().thrown(this, this.getOwner()), this.dano);
+        if (this.level() instanceof ServerLevel serverWorld) {
+            target.hurtServer(serverWorld, this.damageSources().thrown(this, this.getOwner()), this.dano);
         }
     }
 
     @Override
-    protected void onCollision(HitResult hitResult) {
-        super.onCollision(hitResult);
-        if (!this.getWorld().isClient) {
-            this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(),
-                    SoundEvents.BLOCK_STONE_BREAK, SoundCategory.NEUTRAL, 0.8f, 1.1f);
-            if (this.getWorld() instanceof ServerWorld serverWorld) {
-                serverWorld.spawnParticles(ParticleTypes.POOF,
+    protected void onHit(HitResult hitResult) {
+        super.onHit(hitResult);
+        if (!this.level().isClientSide()) {
+            this.level().playSound(null, this.getX(), this.getY(), this.getZ(),
+                    SoundEvents.STONE_BREAK, SoundSource.NEUTRAL, 0.8f, 1.1f);
+            if (this.level() instanceof ServerLevel serverWorld) {
+                serverWorld.sendParticles(ParticleTypes.POOF,
                         this.getX(), this.getY(), this.getZ(), 8, 0.15, 0.15, 0.15, 0.04);
             }
-            this.getWorld().sendEntityStatus(this, (byte) 3);
+            this.level().broadcastEntityEvent(this, (byte) 3);
             this.discard();
         }
     }
