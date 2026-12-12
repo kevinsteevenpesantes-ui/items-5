@@ -4,8 +4,11 @@ import com.tuusuario.bossmod.BossMod;
 import com.tuusuario.bossmod.network.TotemAnimacionPayload;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.core.registries.BuiltInRegistries;
+import net.minecraft.resources.Identifier;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
@@ -59,12 +62,16 @@ public abstract class LivingEntityTotemMixin {
             ServerPlayNetworking.send(player, new TotemAnimacionPayload(stackAnimacion));
         }
 
+        SoundEvent totemSound = BuiltInRegistries.SOUND_EVENT
+                .getOptional(Identifier.fromNamespaceAndPath("minecraft", "item.totem.use"))
+                .orElse(SoundEvents.NOTE_BLOCK_PLING.value());
+
         world.playSound(
                 null,
                 self.getX(),
                 self.getY() + self.getBbHeight() * 0.5,
                 self.getZ(),
-                SoundEvents.TOTEM_OF_UNDYING_USE,
+                totemSound,
                 SoundSource.PLAYERS,
                 1.0f,
                 1.0f
