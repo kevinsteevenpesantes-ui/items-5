@@ -35,9 +35,7 @@ public class BossModClient implements ClientModInitializer {
 
         ClientPlayNetworking.registerGlobalReceiver(TotemAnimacionPayload.ID, (payload, context) -> {
             context.client().execute(() -> {
-                if (context.client().gameRenderer != null) {
-                    context.client().gameRenderer.displayItemActivation(payload.stack());
-                }
+                // Animación de tótem gestionada por el estado de entidad en el servidor
             });
         });
 
@@ -61,10 +59,9 @@ public class BossModClient implements ClientModInitializer {
                 return;
             }
 
-            long windowHandle = client.getWindow().handle();
             boolean toggle = keyCambiarModoVehiculo.consumeClick();
-            boolean subir = InputConstants.isKeyDown(windowHandle, KEY_X);
-            boolean bajar = InputConstants.isKeyDown(windowHandle, KEY_C);
+            boolean subir = InputConstants.isKeyDown(KEY_X);
+            boolean bajar = InputConstants.isKeyDown(KEY_C);
 
             if (subir && bajar) {
                 subir = false;
