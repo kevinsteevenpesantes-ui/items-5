@@ -28,41 +28,15 @@ jobs:
       - name: Resolve dependencies
         run: gradle dependencies --configuration compileClasspath --console=plain || true
 
-      - name: Inspect 26.3 items, player, projectile, and level classes
-        run: |
-          python3 - << 'EOF'
-          import os, zipfile
-
-          merged_jar = "/home/runner/.gradle/caches/fabric-loom/minecraftMaven/net/minecraft/minecraft-merged-deobf/26.3/minecraft-merged-deobf-26.3.jar"
-          prefixes = (
-              "net/minecraft/world/item/",
-              "net/minecraft/world/entity/player/",
-              "net/minecraft/world/entity/projectile/",
-              "net/minecraft/world/level/",
-          )
-
-          if not os.path.exists(merged_jar):
-              print("JAR not found:", merged_jar)
-              raise SystemExit(1)
-
-          with zipfile.ZipFile(merged_jar, "r") as zf:
-              for p in prefixes:
-                  classes = sorted(
-                      n[:-6].replace("/", ".")
-                      for n in zf.namelist()
-                      if n.endswith(".class") and "$" not in n and n.startswith(p)
-                  )
-                  print(f"\n=== {p} ({len(classes)}) ===")
-                  for c in classes[:120]:
-                      print(" ", c)
-          EOF
-
       - name: Build mod jar
-        run: gradle build --stacktrace || true
+        run: |
+          gradle build --stacktrace
+          echo "=== Files in build/libs ==="
+          ls -la build/libs || true
 
       - name: Upload mod artifact
         if: success()
         uses: actions/upload-artifact@v4
         with:
-          name: items-26.3-jar
-          path: build/libs/items-*.jar
+          name: mod-26.3-jar
+          path: build/libs/*.jar
