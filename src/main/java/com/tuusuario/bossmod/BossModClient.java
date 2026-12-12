@@ -10,9 +10,15 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
+import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.resources.Identifier;
+import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
 
 public class BossModClient implements ClientModInitializer {
@@ -20,6 +26,9 @@ public class BossModClient implements ClientModInitializer {
     private static final int KEY_X = 88;
     private static final int KEY_C = 67;
     private static final int DURACION_ANIMACION_TOTEM = 40;
+
+    private static final Identifier TOTEM_HUD_ELEMENT_ID =
+            Identifier.fromNamespaceAndPath(BossMod.MOD_ID, "totem_animacion");
 
     public static final KeyMapping.Category VEHICULOS_CATEGORY =
             KeyMapping.Category.register(Identifier.fromNamespaceAndPath(BossMod.MOD_ID, "vehiculos"));
@@ -47,6 +56,12 @@ public class BossModClient implements ClientModInitializer {
                 ticksRestantesTotem = DURACION_ANIMACION_TOTEM;
             });
         });
+
+        HudElementRegistry.attachElementAfter(
+                VanillaHudElements.MISC_OVERLAYS,
+                TOTEM_HUD_ELEMENT_ID,
+                BossModClient::renderTotemHud
+        );
 
         InputConstants.Type keyboardType = InputConstants.Type.values()[0];
         keyCambiarModoVehiculo = KeyMappingHelper.registerKeyMapping(new KeyMapping(
@@ -91,5 +106,34 @@ public class BossModClient implements ClientModInitializer {
                 ClientPlayNetworking.send(new ToggleModoVehiculoPayload(toggle, subir, bajar));
             }
         });
+    }
+
+    private static void renderTotemHud(GuiGraphicsExtractor graphics, DeltaTracker deltaTracker) {
+        if (ticksRestantesTotem <= 0 || totemActivoStack.isEmpty()) {
+            return;
+        }
+
+        Minecraft client = Minecraft.getInstance();
+        if (client.player == null || client.getWindow() == null) {
+            return;
+        }
+
+        float partialTick = deltaTracker.getGameTimeDeltaPartialTick(true);
+        float progreso = 1.0f - Mth.clamp((ticksRestantesTotem - partialTick) / DURACION_ANIMACION_TOTEM, 0.0f, 1.0f);
+
+        int width = client.getWindow().getGuiScaledWidth();
+        int height = client.getWindow().getGuiScaledHeight();
+
+        float escala = 2.0f + Mth.sin(progreso * Mth.PI) * 1.15f;
+        float flotacionY = Mth.sin(progreso * Mth.TWO_PI * 1.5f) * 8.0f - (progreso * 14.0f);
+
+        int centerX = width / 2;
+        int centerY = (int) (height * 0.42f + flotacionY);
+
+        graphics.pose().pushMatrix();
+        graphics.pose().translate(centerX, centerY);
+        graphics.pose().scale(escala, escala);
+        graphics.renderItem(totemActivoStack, -8, -8);
+        graphics.pose().popMatrix();
     }
 }
