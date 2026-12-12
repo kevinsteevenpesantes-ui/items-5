@@ -25,14 +25,17 @@ jobs:
         with:
           gradle-version: 9.6.0
 
-      - name: Inspect 26.3 HUD and GameRenderer APIs
+      - name: Inspect Loom JARs and 26.3 HUD classes
         run: |
-          MC_JAR=$(find /home/runner/.gradle -path "*minecraft*" -name "*.jar" ! -name "*-sources.jar" | head -n 1)
-          echo "MC_JAR=$MC_JAR"
-          if [ -n "$MC_JAR" ]; then
-            jar tf "$MC_JAR" | grep -E "GameRenderer\.class|Gui\.class|GuiGraphics\.class" | head -n 20
+          echo "=== Searching JARs in /home/runner/.gradle ==="
+          find /home/runner/.gradle -name "*.jar" ! -name "*-sources.jar" | grep -iE "loom|minecraft|fabric" | head -n 40
+
+          TARGET_JAR=$(find /home/runner/.gradle -name "*.jar" ! -name "*-sources.jar" | grep -iE "minecraft|client" | head -n 1)
+          echo "TARGET_JAR=$TARGET_JAR"
+          if [ -n "$TARGET_JAR" ]; then
+            echo "=== Matching classes in TARGET_JAR ==="
+            jar tf "$TARGET_JAR" | grep -iE "hud|totem|gamerenderer|gui" | head -n 50
           fi
-          find /home/runner/.gradle -path "*fabric-rendering*" -name "*.jar" | head -n 10
 
       - name: Build mod jar
         run: |
