@@ -10,7 +10,6 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.EntityEvent;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import org.spongepowered.asm.mixin.Mixin;
@@ -53,7 +52,6 @@ public abstract class LivingEntityTotemMixin {
         ItemStack stackAnimacion = stackUsado.copy();
         stackAnimacion.setCount(1);
 
-        world.broadcastEntityEvent(self, EntityEvent.PROTECTED_FROM_DEATH);
         if (self instanceof ServerPlayer player) {
             ServerPlayNetworking.send(player, new TotemAnimacionPayload(stackAnimacion));
         }
