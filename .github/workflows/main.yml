@@ -25,6 +25,15 @@ jobs:
         with:
           gradle-version: 9.6.0
 
+      - name: Inspect 26.3 HUD and GameRenderer APIs
+        run: |
+          MC_JAR=$(find /home/runner/.gradle -path "*minecraft*" -name "*.jar" ! -name "*-sources.jar" | head -n 1)
+          echo "MC_JAR=$MC_JAR"
+          if [ -n "$MC_JAR" ]; then
+            jar tf "$MC_JAR" | grep -E "GameRenderer\.class|Gui\.class|GuiGraphics\.class" | head -n 20
+          fi
+          find /home/runner/.gradle -path "*fabric-rendering*" -name "*.jar" | head -n 10
+
       - name: Build mod jar
         run: |
           gradle build --stacktrace
