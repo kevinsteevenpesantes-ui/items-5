@@ -1,6 +1,6 @@
 package com.tuusuario.bossmod.client;
 
-import net.minecraft.client.render.entity.state.EntityRenderState;
+import net.minecraft.client.renderer.entity.state.EntityRenderState;
 
 public class VehiculoHibridoRenderState extends EntityRenderState {
     public float yaw;
