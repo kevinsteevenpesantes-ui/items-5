@@ -15,6 +15,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 
 import java.util.List;
 
@@ -31,7 +32,7 @@ public class FlautaOscuraItem extends Item {
         user.startUsingItem(hand);
 
         if (!world.isClientSide() && world instanceof ServerLevel serverWorld) {
-            int notaIndex = serverWorld.random.nextInt(NOTAS_PITCH.length);
+            int notaIndex = serverWorld.getRandom().nextInt(NOTAS_PITCH.length);
             float pitch = NOTAS_PITCH[notaIndex];
 
             serverWorld.playSound(null, user.getX(), user.getY(), user.getZ(),
@@ -50,7 +51,8 @@ public class FlautaOscuraItem extends Item {
                 } else {
                     double dx = entidad.getX() - user.getX();
                     double dz = entidad.getZ() - user.getZ();
-                    entidad.knockback(0.6, -dx, -dz);
+                    Vec3 empuje = new Vec3(-dx, 0.0, -dz).normalize().scale(0.6);
+                    entidad.push(empuje.x, 0.25, empuje.z);
                 }
             }
             user.addEffect(new MobEffectInstance(MobEffects.SPEED, 160, 0));
