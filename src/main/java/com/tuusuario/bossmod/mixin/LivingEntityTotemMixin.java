@@ -3,8 +3,11 @@ package com.tuusuario.bossmod.mixin;
 import com.tuusuario.bossmod.BossMod;
 import com.tuusuario.bossmod.network.TotemAnimacionPayload;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
+import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
@@ -55,6 +58,29 @@ public abstract class LivingEntityTotemMixin {
         if (self instanceof ServerPlayer player) {
             ServerPlayNetworking.send(player, new TotemAnimacionPayload(stackAnimacion));
         }
+
+        world.playSound(
+                null,
+                self.getX(),
+                self.getY() + self.getBbHeight() * 0.5,
+                self.getZ(),
+                SoundEvents.TOTEM_OF_UNDYING_USE,
+                SoundSource.PLAYERS,
+                1.0f,
+                1.0f
+        );
+
+        world.sendParticles(
+                ParticleTypes.TOTEM_OF_UNDYING,
+                self.getX(),
+                self.getY() + self.getBbHeight() * 0.6,
+                self.getZ(),
+                36,
+                0.45,
+                0.55,
+                0.45,
+                0.18
+        );
 
         stackUsado.shrink(1);
 
