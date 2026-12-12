@@ -29,7 +29,10 @@ public class BolaPiedrasItem extends Item implements ProjectileItem {
                 SoundEvents.SNOWBALL_THROW, SoundSource.NEUTRAL, 0.5f, 0.8f);
 
         if (!world.isClientSide() && world instanceof ServerLevel serverWorld) {
-            Projectile.spawnProjectile(BolaPiedrasEntity::new, serverWorld, stack);
+            BolaPiedrasEntity bola = new BolaPiedrasEntity(serverWorld, user, stack.copyWithCount(1));
+            bola.setPos(user.getX(), user.getEyeY() - 0.1, user.getZ());
+            bola.shootFromRotation(user, user.getXRot(), user.getYRot(), 0.0f, 1.5f, 1.0f);
+            serverWorld.addFreshEntity(bola);
         }
 
         user.awardStat(Stats.ITEM_USED.get(this));
