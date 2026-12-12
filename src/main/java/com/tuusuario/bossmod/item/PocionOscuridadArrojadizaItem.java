@@ -40,11 +40,10 @@ public class PocionOscuridadArrojadizaItem extends Item implements ProjectileIte
 
         if (!world.isClientSide() && world instanceof ServerLevel serverWorld) {
             ItemStack copia = stack.copyWithCount(1);
-            Projectile.spawnProjectile(
-                    (w, owner, s) -> new PocionOscuridadArrojadizaEntity(w, owner, copia),
-                    serverWorld,
-                    stack
-            );
+            PocionOscuridadArrojadizaEntity pocion = new PocionOscuridadArrojadizaEntity(serverWorld, user, copia);
+            pocion.setPos(user.getX(), user.getEyeY() - 0.1, user.getZ());
+            pocion.shootFromRotation(user, user.getXRot(), user.getYRot(), -20.0f, VELOCIDAD_LANZAMIENTO, 1.0f);
+            serverWorld.addFreshEntity(pocion);
         }
 
         user.awardStat(Stats.ITEM_USED.get(this));
