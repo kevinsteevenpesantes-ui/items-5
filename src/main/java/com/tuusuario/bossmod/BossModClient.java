@@ -10,7 +10,6 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
-import net.fabricmc.fabric.api.client.rendering.v1.HudRenderCallback;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.resources.Identifier;
@@ -47,22 +46,6 @@ public class BossModClient implements ClientModInitializer {
                         : new ItemStack(BossMod.TOTEM);
                 ticksRestantesTotem = DURACION_ANIMACION_TOTEM;
             });
-        });
-
-        HudRenderCallback.EVENT.register((guiGraphics, deltaTracker) -> {
-            if (ticksRestantesTotem <= 0 || totemActivoStack.isEmpty()) {
-                return;
-            }
-            int width = guiGraphics.guiWidth();
-            int height = guiGraphics.guiHeight();
-            float progreso = 1.0f - (ticksRestantesTotem / (float) DURACION_ANIMACION_TOTEM);
-            float escala = 2.5f + progreso * 2.5f;
-
-            guiGraphics.pose().pushMatrix();
-            guiGraphics.pose().translate(width / 2.0f, height / 2.0f);
-            guiGraphics.pose().scale(escala, escala);
-            guiGraphics.renderItem(totemActivoStack, -8, -8);
-            guiGraphics.pose().popMatrix();
         });
 
         InputConstants.Type keyboardType = InputConstants.Type.values()[0];
