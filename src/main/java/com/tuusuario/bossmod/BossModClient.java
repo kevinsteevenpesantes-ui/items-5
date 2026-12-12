@@ -133,7 +133,7 @@ public class BossModClient implements ClientModInitializer {
         graphics.pose().pushMatrix();
         graphics.pose().translate(centerX, centerY);
         graphics.pose().scale(escala, escala);
-        graphics.renderItem(totemActivoStack, -8, -8);
+        graphics.item(totemActivoStack, -8, -8);
         graphics.pose().popMatrix();
     }
 }
