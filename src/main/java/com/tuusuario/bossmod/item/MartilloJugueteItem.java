@@ -11,11 +11,11 @@ import net.minecraft.world.item.ItemStack;
 
 public class MartilloJugueteItem extends Item {
     private static final SoundEvent[] FUNNY_SOUNDS = new SoundEvent[]{
-            SoundEvents.CHICKEN_HURT,
-            SoundEvents.PIG_HURT,
-            SoundEvents.GOAT_SCREAMING_HURT,
             SoundEvents.SLIME_BLOCK_HIT,
-            SoundEvents.ITEM_PICKUP
+            SoundEvents.ITEM_PICKUP.value(),
+            SoundEvents.GOAT_SCREAMING_HURT.value(),
+            SoundEvents.SLIME_BLOCK_FALL,
+            SoundEvents.NOTE_BLOCK_PLING.value()
     };
 
     public MartilloJugueteItem(Item.Properties settings) {
@@ -25,9 +25,9 @@ public class MartilloJugueteItem extends Item {
     @Override
     public void postHurtEnemy(ItemStack stack, LivingEntity target, LivingEntity attacker) {
         if (!target.level().isClientSide() && target.level() instanceof ServerLevel serverWorld) {
-            int idx = serverWorld.random.nextInt(FUNNY_SOUNDS.length);
+            int idx = serverWorld.getRandom().nextInt(FUNNY_SOUNDS.length);
             SoundEvent sound = FUNNY_SOUNDS[idx];
-            float pitch = 1.35f + serverWorld.random.nextFloat() * 0.65f;
+            float pitch = 1.35f + serverWorld.getRandom().nextFloat() * 0.65f;
 
             serverWorld.playSound(
                     null,
