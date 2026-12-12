@@ -101,7 +101,6 @@ public class VehiculoHibridoEntity extends Entity {
         return isModoVuelo();
     }
 
-    @Override
     public boolean causeFallDamage(double fallDistance, float damageMultiplier, DamageSource damageSource) {
         this.resetFallDistance();
         return false;
