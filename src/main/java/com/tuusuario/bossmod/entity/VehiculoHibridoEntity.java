@@ -101,11 +101,6 @@ public class VehiculoHibridoEntity extends Entity {
         return isModoVuelo();
     }
 
-    public boolean causeFallDamage(double fallDistance, float damageMultiplier, DamageSource damageSource) {
-        this.resetFallDistance();
-        return false;
-    }
-
     @Override
     public InteractionResult interact(Player player, InteractionHand hand) {
         if (player.isSecondaryUseActive()) {
