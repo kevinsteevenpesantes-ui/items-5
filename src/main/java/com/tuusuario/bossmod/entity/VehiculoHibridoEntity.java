@@ -1,43 +1,43 @@
 package com.tuusuario.bossmod.entity;
 
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.MovementType;
-import net.minecraft.entity.damage.DamageSource;
-import net.minecraft.entity.data.DataTracker;
-import net.minecraft.entity.data.TrackedData;
-import net.minecraft.entity.data.TrackedDataHandlerRegistry;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.nbt.NbtCompound;
-import net.minecraft.network.listener.ClientPlayPacketListener;
-import net.minecraft.network.packet.Packet;
-import net.minecraft.network.packet.s2c.play.EntitySpawnS2CPacket;
-import net.minecraft.server.network.EntityTrackerEntry;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.text.Text;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.util.math.MathHelper;
-import net.minecraft.util.math.Vec3d;
-import net.minecraft.world.World;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.chat.Component;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundAddEntityPacket;
+import net.minecraft.network.syncher.EntityDataAccessor;
+import net.minecraft.network.syncher.EntityDataSerializers;
+import net.minecraft.network.syncher.SynchedEntityData;
+import net.minecraft.server.level.ServerEntity;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.util.Mth;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.MoverType;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
 public class VehiculoHibridoEntity extends Entity {
-    private static final TrackedData<Boolean> MODO_VUELO =
-            DataTracker.registerData(VehiculoHibridoEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<Boolean> SUBIENDO =
-            DataTracker.registerData(VehiculoHibridoEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
-    private static final TrackedData<Boolean> BAJANDO =
-            DataTracker.registerData(VehiculoHibridoEntity.class, TrackedDataHandlerRegistry.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> MODO_VUELO =
+            SynchedEntityData.defineId(VehiculoHibridoEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> SUBIENDO =
+            SynchedEntityData.defineId(VehiculoHibridoEntity.class, EntityDataSerializers.BOOLEAN);
+    private static final EntityDataAccessor<Boolean> BAJANDO =
+            SynchedEntityData.defineId(VehiculoHibridoEntity.class, EntityDataSerializers.BOOLEAN);
 
-    private static final Vec3d[] ASIENTOS = new Vec3d[]{
-            new Vec3d(-0.425, 0.35, -0.22),
-            new Vec3d( 0.425, 0.35, -0.22),
-            new Vec3d(-0.468, 0.35,  0.95),
-            new Vec3d( 0.468, 0.35,  0.95)
+    private static final Vec3[] ASIENTOS = new Vec3[]{
+            new Vec3(-0.425, 0.35, -0.22),
+            new Vec3( 0.425, 0.35, -0.22),
+            new Vec3(-0.468, 0.35,  0.95),
+            new Vec3( 0.468, 0.35,  0.95)
     };
 
     private float velocidadActual = 0.0f;
@@ -47,32 +47,32 @@ public class VehiculoHibridoEntity extends Entity {
     private boolean subiendoInput = false;
     private boolean bajandoInput = false;
 
-    public VehiculoHibridoEntity(EntityType<?> type, World world) {
+    public VehiculoHibridoEntity(EntityType<?> type, Level world) {
         super(type, world);
-        this.intersectionChecked = true;
+        this.blocksBuilding = true;
     }
 
     @Override
-    protected void initDataTracker(DataTracker.Builder builder) {
-        builder.add(MODO_VUELO, false);
-        builder.add(SUBIENDO, false);
-        builder.add(BAJANDO, false);
+    protected void defineSynchedData(SynchedEntityData.Builder builder) {
+        builder.define(MODO_VUELO, false);
+        builder.define(SUBIENDO, false);
+        builder.define(BAJANDO, false);
     }
 
     public boolean isModoVuelo() {
-        return this.dataTracker.get(MODO_VUELO);
+        return this.entityData.get(MODO_VUELO);
     }
 
-    public void alternarModo(PlayerEntity piloto) {
+    public void alternarModo(Player piloto) {
         boolean nuevoModo = !isModoVuelo();
-        this.dataTracker.set(MODO_VUELO, nuevoModo);
+        this.entityData.set(MODO_VUELO, nuevoModo);
         this.velocidadVertical = 0.0f;
         setInputsVerticales(false, false);
 
-        if (!this.getWorld().isClient) {
-            this.getWorld().playSound(null, this.getX(), this.getY(), this.getZ(),
-                    SoundEvents.BLOCK_PISTON_EXTEND, SoundCategory.NEUTRAL, 1.0f, nuevoModo ? 1.4f : 0.8f);
-            piloto.sendMessage(Text.literal(nuevoModo
+        if (!this.level().isClientSide()) {
+            this.level().playSound(null, this.getX(), this.getY(), this.getZ(),
+                    SoundEvents.PISTON_EXTEND, SoundSource.NEUTRAL, 1.0f, nuevoModo ? 1.4f : 0.8f);
+            piloto.sendSystemMessage(Component.literal(nuevoModo
                     ? "§b[Vehiculo] Modo VUELO activado (W/A/S/D + X subir / C bajar)"
                     : "§a[Vehiculo] Modo RUEDA activado (W/A/S/D)"), true);
         }
@@ -81,48 +81,48 @@ public class VehiculoHibridoEntity extends Entity {
     public void setInputsVerticales(boolean subir, boolean bajar) {
         this.subiendoInput = subir;
         this.bajandoInput = bajar;
-        if (!this.getWorld().isClient) {
-            this.dataTracker.set(SUBIENDO, subir);
-            this.dataTracker.set(BAJANDO, bajar);
+        if (!this.level().isClientSide()) {
+            this.entityData.set(SUBIENDO, subir);
+            this.entityData.set(BAJANDO, bajar);
         }
     }
 
     public boolean isSubiendo() {
-        return this.getWorld().isClient ? this.dataTracker.get(SUBIENDO) : this.subiendoInput;
+        return this.level().isClientSide() ? this.entityData.get(SUBIENDO) : this.subiendoInput;
     }
 
     public boolean isBajando() {
-        return this.getWorld().isClient ? this.dataTracker.get(BAJANDO) : this.bajandoInput;
+        return this.level().isClientSide() ? this.entityData.get(BAJANDO) : this.bajandoInput;
     }
 
     @Override
-    public boolean hasNoGravity() {
+    public boolean isNoGravity() {
         return isModoVuelo();
     }
 
     @Override
-    public boolean handleFallDamage(float fallDistance, float damageMultiplier, DamageSource damageSource) {
-        this.fallDistance = 0.0f;
+    public boolean causeFallDamage(double fallDistance, float damageMultiplier, DamageSource damageSource) {
+        this.resetFallDistance();
         return false;
     }
 
     @Override
-    public ActionResult interact(PlayerEntity player, Hand hand) {
-        if (player.shouldCancelInteraction()) {
-            return ActionResult.PASS;
+    public InteractionResult interact(Player player, InteractionHand hand) {
+        if (player.isSecondaryUseActive()) {
+            return InteractionResult.PASS;
         }
-        if (!this.getWorld().isClient) {
-            return player.startRiding(this) ? ActionResult.CONSUME : ActionResult.PASS;
+        if (!this.level().isClientSide()) {
+            return player.startRiding(this) ? InteractionResult.CONSUME : InteractionResult.PASS;
         }
-        return ActionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 
     @Override
-    public boolean damage(ServerWorld world, DamageSource source, float amount) {
-        Entity attacker = source.getAttacker();
-        if (attacker instanceof PlayerEntity player && player.isCreative()) {
+    public boolean hurtServer(ServerLevel world, DamageSource source, float amount) {
+        Entity attacker = source.getEntity();
+        if (attacker instanceof Player player && player.getAbilities().instabuild) {
             world.playSound(null, this.getX(), this.getY(), this.getZ(),
-                    SoundEvents.ENTITY_ITEM_BREAK, SoundCategory.NEUTRAL, 1.0f, 1.0f);
+                    SoundEvents.ITEM_BREAK.value(), SoundSource.NEUTRAL, 1.0f, 1.0f);
             this.discard();
             return true;
         }
@@ -131,7 +131,7 @@ public class VehiculoHibridoEntity extends Entity {
 
     @Override
     protected boolean canAddPassenger(Entity passenger) {
-        return this.getPassengerList().size() < 4;
+        return this.getPassengers().size() < 4;
     }
 
     @Nullable
@@ -142,29 +142,29 @@ public class VehiculoHibridoEntity extends Entity {
     }
 
     @Override
-    protected void updatePassengerPosition(Entity passenger, PositionUpdater positionUpdater) {
-        int index = this.getPassengerList().indexOf(passenger);
+    protected void positionRider(Entity passenger, MoveFunction moveFunction) {
+        int index = this.getPassengers().indexOf(passenger);
         if (index < 0 || index >= ASIENTOS.length) return;
 
-        Vec3d offsetLocal = ASIENTOS[index];
-        float rad = -this.getYaw() * MathHelper.RADIANS_PER_DEGREE;
-        double rotX = offsetLocal.x * MathHelper.cos(rad) - offsetLocal.z * MathHelper.sin(rad);
-        double rotZ = offsetLocal.x * MathHelper.sin(rad) + offsetLocal.z * MathHelper.cos(rad);
+        Vec3 offsetLocal = ASIENTOS[index];
+        float rad = -this.getYRot() * Mth.DEG_TO_RAD;
+        double rotX = offsetLocal.x * Mth.cos(rad) - offsetLocal.z * Mth.sin(rad);
+        double rotZ = offsetLocal.x * Mth.sin(rad) + offsetLocal.z * Mth.cos(rad);
 
-        positionUpdater.accept(passenger,
+        moveFunction.accept(passenger,
                 this.getX() + rotX,
                 this.getY() + offsetLocal.y,
                 this.getZ() + rotZ);
-        passenger.fallDistance = 0.0f;
+        passenger.resetFallDistance();
     }
 
     @Override
     public void tick() {
         super.tick();
 
-        this.fallDistance = 0.0f;
-        for (Entity passenger : this.getPassengerList()) {
-            passenger.fallDistance = 0.0f;
+        this.resetFallDistance();
+        for (Entity passenger : this.getPassengers()) {
+            passenger.resetFallDistance();
         }
 
         LivingEntity piloto = getControllingPassenger();
@@ -172,35 +172,35 @@ public class VehiculoHibridoEntity extends Entity {
         boolean subir = isSubiendo();
         boolean bajar = isBajando();
 
-        if (piloto instanceof PlayerEntity player) {
-            float adelante = player.forwardSpeed;
-            float lado = player.sidewaysSpeed;
+        if (piloto instanceof Player player) {
+            float adelante = player.zza;
+            float lado = player.xxa;
 
             if (Math.abs(lado) > 0.01f) {
                 float factorGiro = enVuelo ? 3.5f : (Math.abs(velocidadActual) > 0.05f ? 3.8f : 1.5f);
-                this.setYaw(this.getYaw() - lado * factorGiro);
+                this.setYRot(this.getYRot() - lado * factorGiro);
             }
 
             float velMax = enVuelo ? 1.25f : 0.9f;
             if (adelante > 0.01f) {
-                velocidadActual = MathHelper.clamp(velocidadActual + 0.05f, -velMax * 0.5f, velMax);
+                velocidadActual = Mth.clamp(velocidadActual + 0.05f, -velMax * 0.5f, velMax);
             } else if (adelante < -0.01f) {
-                velocidadActual = MathHelper.clamp(velocidadActual - 0.05f, -velMax * 0.5f, velMax);
+                velocidadActual = Mth.clamp(velocidadActual - 0.05f, -velMax * 0.5f, velMax);
             } else {
                 velocidadActual *= enVuelo ? 0.93f : 0.86f;
             }
 
             if (enVuelo) {
                 if (subir && !bajar) {
-                    velocidadVertical = MathHelper.clamp(velocidadVertical + 0.08f, -0.6f, 0.45f);
+                    velocidadVertical = Mth.clamp(velocidadVertical + 0.08f, -0.6f, 0.45f);
                 } else if (bajar && !subir) {
-                    velocidadVertical = MathHelper.clamp(velocidadVertical - 0.08f, -0.45f, 0.6f);
+                    velocidadVertical = Mth.clamp(velocidadVertical - 0.08f, -0.45f, 0.6f);
                 } else {
                     velocidadVertical = 0.0f;
                 }
             }
         } else {
-            if (!this.getWorld().isClient && (subiendoInput || bajandoInput)) {
+            if (!this.level().isClientSide() && (subiendoInput || bajandoInput)) {
                 setInputsVerticales(false, false);
             }
             velocidadActual *= 0.85f;
@@ -210,17 +210,17 @@ public class VehiculoHibridoEntity extends Entity {
         }
 
         if (!enVuelo) {
-            velocidadVertical = this.isOnGround() ? -0.05f : Math.max(velocidadVertical - 0.08f, -1.5f);
+            velocidadVertical = this.onGround() ? -0.05f : Math.max(velocidadVertical - 0.08f, -1.5f);
         }
 
-        Vec3d direccion = Vec3d.fromPolar(0, this.getYaw());
-        Vec3d movimiento = new Vec3d(
+        Vec3 direccion = Vec3.directionFromRotation(0, this.getYRot());
+        Vec3 movimiento = new Vec3(
                 direccion.x * velocidadActual,
                 velocidadVertical,
                 direccion.z * velocidadActual
         );
 
-        this.move(MovementType.SELF, movimiento);
+        this.move(MoverType.SELF, movimiento);
 
         if (this.verticalCollision) {
             this.velocidadVertical = 0.0f;
@@ -234,32 +234,32 @@ public class VehiculoHibridoEntity extends Entity {
     }
 
     @Override
-    public float getStepHeight() {
+    public float maxUpStep() {
         return isModoVuelo() ? 0.5f : 1.1f;
     }
 
     @Override
-    public boolean isCollidable() {
+    public boolean canBeCollidedWith(@Nullable Entity other) {
         return true;
     }
 
     @Override
-    public boolean canHit() {
+    public boolean isPickable() {
         return !this.isRemoved();
     }
 
     @Override
-    public Packet<ClientPlayPacketListener> createSpawnPacket(EntityTrackerEntry entityTrackerEntry) {
-        return new EntitySpawnS2CPacket(this, entityTrackerEntry);
+    public Packet<ClientGamePacketListener> getAddEntityPacket(ServerEntity entityTrackerEntry) {
+        return new ClientboundAddEntityPacket(this, entityTrackerEntry);
     }
 
     @Override
-    protected void readCustomDataFromNbt(NbtCompound nbt) {
-        this.dataTracker.set(MODO_VUELO, nbt.getBoolean("ModoVuelo"));
+    protected void readAdditionalSaveData(CompoundTag nbt) {
+        this.entityData.set(MODO_VUELO, nbt.getBoolean("ModoVuelo").orElse(false));
     }
 
     @Override
-    protected void writeCustomDataToNbt(NbtCompound nbt) {
+    protected void addAdditionalSaveData(CompoundTag nbt) {
         nbt.putBoolean("ModoVuelo", isModoVuelo());
     }
 }
