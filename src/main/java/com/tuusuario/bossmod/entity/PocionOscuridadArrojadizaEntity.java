@@ -2,31 +2,31 @@ package com.tuusuario.bossmod.entity;
 
 import com.tuusuario.bossmod.BossMod;
 import com.tuusuario.bossmod.item.PocionOscuridadEfectos;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.projectile.thrown.ThrownItemEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.particle.EntityEffectParticleEffect;
-import net.minecraft.particle.ItemStackParticleEffect;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.hit.HitResult;
-import net.minecraft.util.math.Box;
-import net.minecraft.world.World;
+import net.minecraft.core.particles.ColorParticleOption;
+import net.minecraft.core.particles.ItemParticleOption;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.HitResult;
 
 import java.util.List;
 
-public class PocionOscuridadArrojadizaEntity extends ThrownItemEntity {
+public class PocionOscuridadArrojadizaEntity extends ThrowableItemProjectile {
     private static final int EVENTO_SALPICADURA_POCION = 2002;
 
-    public PocionOscuridadArrojadizaEntity(EntityType<? extends ThrownItemEntity> entityType, World world) {
+    public PocionOscuridadArrojadizaEntity(EntityType<? extends ThrowableItemProjectile> entityType, Level world) {
         super(entityType, world);
     }
 
-    public PocionOscuridadArrojadizaEntity(World world, LivingEntity owner, ItemStack stack) {
+    public PocionOscuridadArrojadizaEntity(Level world, LivingEntity owner, ItemStack stack) {
         super(BossMod.POCION_OSCURIDAD_ARROJADIZA_ENTITY, owner, world, stack);
     }
 
@@ -36,33 +36,33 @@ public class PocionOscuridadArrojadizaEntity extends ThrownItemEntity {
     }
 
     @Override
-    protected void onCollision(HitResult hitResult) {
-        super.onCollision(hitResult);
-        if (this.getWorld() instanceof ServerWorld serverWorld) {
-            Box area = this.getBoundingBox().expand(4.0, 2.0, 4.0);
-            List<LivingEntity> entidades = serverWorld.getEntitiesByClass(
+    protected void onHit(HitResult hitResult) {
+        super.onHit(hitResult);
+        if (this.level() instanceof ServerLevel serverWorld) {
+            AABB area = this.getBoundingBox().inflate(4.0, 2.0, 4.0);
+            List<LivingEntity> entidades = serverWorld.getEntitiesOfClass(
                     LivingEntity.class,
                     area,
                     LivingEntity::isAlive
             );
 
             for (LivingEntity entidad : entidades) {
-                if (this.squaredDistanceTo(entidad) < 16.0) {
+                if (this.distanceToSqr(entidad) < 16.0) {
                     PocionOscuridadEfectos.aplicar(entidad);
                 }
             }
 
-            serverWorld.syncWorldEvent(
+            serverWorld.levelEvent(
                     EVENTO_SALPICADURA_POCION,
-                    this.getBlockPos(),
+                    this.blockPosition(),
                     0x8A2BE2
             );
 
-            EntityEffectParticleEffect particulaMorada = EntityEffectParticleEffect.create(
+            ColorParticleOption particulaMorada = ColorParticleOption.create(
                     ParticleTypes.ENTITY_EFFECT,
                     PocionOscuridadEfectos.COLOR_PARTICULAS_OSCURIDAD
             );
-            serverWorld.spawnParticles(
+            serverWorld.sendParticles(
                     particulaMorada,
                     this.getX(),
                     this.getY() + 0.15,
@@ -74,8 +74,8 @@ public class PocionOscuridadArrojadizaEntity extends ThrownItemEntity {
                     0.08
             );
 
-            serverWorld.spawnParticles(
-                    new ItemStackParticleEffect(ParticleTypes.ITEM, this.getStack()),
+            serverWorld.sendParticles(
+                    new ItemParticleOption(ParticleTypes.ITEM, this.getItem()),
                     this.getX(),
                     this.getY() + 0.15,
                     this.getZ(),
@@ -91,10 +91,10 @@ public class PocionOscuridadArrojadizaEntity extends ThrownItemEntity {
                     this.getX(),
                     this.getY(),
                     this.getZ(),
-                    SoundEvents.ENTITY_SPLASH_POTION_BREAK,
-                    SoundCategory.NEUTRAL,
+                    SoundEvents.SPLASH_POTION_BREAK,
+                    SoundSource.NEUTRAL,
                     1.0f,
-                    serverWorld.getRandom().nextFloat() * 0.1f + 0.9f
+                    serverWorld.random.nextFloat() * 0.1f + 0.9f
             );
 
             this.discard();
