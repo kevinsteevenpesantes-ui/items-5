@@ -1,19 +1,19 @@
 package com.tuusuario.bossmod.client;
 
+import com.mojang.blaze3d.vertex.PoseStack;
+import com.mojang.blaze3d.vertex.VertexConsumer;
+import com.mojang.math.Axis;
 import com.tuusuario.bossmod.BossMod;
 import com.tuusuario.bossmod.entity.VehiculoHibridoEntity;
-import net.minecraft.client.render.RenderLayer;
-import net.minecraft.client.render.VertexConsumer;
-import net.minecraft.client.render.VertexConsumerProvider;
-import net.minecraft.client.render.VertexRendering;
-import net.minecraft.client.render.entity.EntityRenderer;
-import net.minecraft.client.render.entity.EntityRendererFactory;
-import net.minecraft.client.util.math.MatrixStack;
-import net.minecraft.util.math.RotationAxis;
+import net.minecraft.client.renderer.MultiBufferSource;
+import net.minecraft.client.renderer.RenderType;
+import net.minecraft.client.renderer.ShapeRenderer;
+import net.minecraft.client.renderer.entity.EntityRenderer;
+import net.minecraft.client.renderer.entity.EntityRendererProvider;
 
 public class VehiculoHibridoRenderer extends EntityRenderer<VehiculoHibridoEntity, VehiculoHibridoRenderState> {
 
-    public VehiculoHibridoRenderer(EntityRendererFactory.Context context) {
+    public VehiculoHibridoRenderer(EntityRendererProvider.Context context) {
         super(context);
     }
 
@@ -23,39 +23,39 @@ public class VehiculoHibridoRenderer extends EntityRenderer<VehiculoHibridoEntit
     }
 
     @Override
-    public void updateRenderState(VehiculoHibridoEntity entity, VehiculoHibridoRenderState state, float tickDelta) {
-        super.updateRenderState(entity, state, tickDelta);
-        state.yaw = entity.getYaw();
+    public void extractRenderState(VehiculoHibridoEntity entity, VehiculoHibridoRenderState state, float tickDelta) {
+        super.extractRenderState(entity, state, tickDelta);
+        state.yaw = entity.getYRot();
         state.modoVuelo = entity.isModoVuelo();
         state.rotacionHelice = entity.rotacionHelice + tickDelta * (state.modoVuelo ? 38.0f : 0.0f);
         state.esSuv = entity.getType() == BossMod.SUV_HELICOPTERO;
     }
 
     @Override
-    public void render(VehiculoHibridoRenderState state, MatrixStack matrices, VertexConsumerProvider vertexConsumers, int light) {
+    public void render(VehiculoHibridoRenderState state, PoseStack matrices, MultiBufferSource vertexConsumers, int light) {
         super.render(state, matrices, vertexConsumers, light);
 
-        matrices.push();
-        matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(-state.yaw));
+        matrices.pushPose();
+        matrices.mulPose(Axis.YP.rotationDegrees(-state.yaw));
 
-        VertexConsumer lines = vertexConsumers.getBuffer(RenderLayer.getLines());
+        VertexConsumer lines = vertexConsumers.getBuffer(RenderType.lines());
         float red = state.esSuv ? 0.2f : 1.0f;
         float green = state.esSuv ? 0.85f : 0.25f;
         float blue = state.esSuv ? 1.0f : 0.3f;
         float alto = state.esSuv ? 1.35f : 1.0f;
 
         // Chasis principal del vehículo
-        VertexRendering.drawBox(matrices, lines, -0.9, 0.15, -1.2, 0.9, alto, 1.2, red, green, blue, 1.0f);
+        ShapeRenderer.renderLineBox(matrices, lines, -0.9, 0.15, -1.2, 0.9, alto, 1.2, red, green, blue, 1.0f);
 
         // Rotor superior cuando está en modo vuelo
         if (state.modoVuelo) {
-            matrices.push();
+            matrices.pushPose();
             matrices.translate(0.0, alto + 0.15, 0.0);
-            matrices.multiply(RotationAxis.POSITIVE_Y.rotationDegrees(state.rotacionHelice));
-            VertexRendering.drawBox(matrices, lines, -1.6, 0.0, -0.1, 1.6, 0.08, 0.1, 1.0f, 0.9f, 0.2f, 1.0f);
-            matrices.pop();
+            matrices.mulPose(Axis.YP.rotationDegrees(state.rotacionHelice));
+            ShapeRenderer.renderLineBox(matrices, lines, -1.6, 0.0, -0.1, 1.6, 0.08, 0.1, 1.0f, 0.9f, 0.2f, 1.0f);
+            matrices.popPose();
         }
 
-        matrices.pop();
+        matrices.popPose();
     }
 }
