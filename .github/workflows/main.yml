@@ -25,19 +25,32 @@ jobs:
         with:
           gradle-version: 9.6.0
 
-      - name: Inspect GuiGraphicsExtractor methods
-        run: |
-          MC_JAR=$(find /home/runner -name "minecraft-merged-*.jar" ! -name "*-sources.jar" | head -n 1)
-          echo "MC_JAR=$MC_JAR"
-          if [ -n "$MC_JAR" ]; then
-            javap -cp "$MC_JAR" -p net.minecraft.client.gui.GuiGraphicsExtractor | grep -iE "item|stack|sprite|blit|gui" || true
-          fi
-
       - name: Build mod jar
         run: |
-          gradle build --stacktrace --no-daemon
+          set -o pipefail
+          for intento in 1 2 3; do
+            echo "=== Build attempt $intento ==="
+            if gradle build --stacktrace --no-daemon; then
+              break
+            fi
+            if [ "$intento" -eq 3 ]; then
+              exit 1
+            fi
+            echo "Retrying after 10s..."
+            sleep 10
+          done
           echo "=== Files in build/libs ==="
-          ls -la build/libs
+          ls -la build/libs || true
+
+      - name: Inspect GuiGraphicsExtractor methods
+        if: always()
+        run: |
+          MC_JAR=$(find / -name "*minecraft*26.3*.jar" ! -name "*-sources.jar" 2>/dev/null | head -n 1)
+          [ -z "$MC_JAR" ] && MC_JAR=$(find / -name "minecraft-merged*.jar" ! -name "*-sources.jar" 2>/dev/null | head -n 1)
+          echo "MC_JAR=$MC_JAR"
+          if [ -n "$MC_JAR" ]; then
+            javap -cp "$MC_JAR" -p net.minecraft.client.gui.GuiGraphicsExtractor | grep -iE "item|stack|sprite|blit|gui|texture|icon|render" || true
+          fi
 
       - name: Upload mod artifact
         if: success()
