@@ -35,15 +35,15 @@ public class SerpentinaItem extends Item {
             Vec3 origen = user.getEyePosition().add(mirada.scale(0.8));
 
             serverWorld.playSound(null, user.getX(), user.getY(), user.getZ(),
-                    SoundEvents.FIREWORK_ROCKET_BLAST, SoundSource.PLAYERS, 0.7f, 1.6f);
+                    SoundEvents.FIREWORK_ROCKET_BLAST.value(), SoundSource.PLAYERS, 0.7f, 1.6f);
 
             for (int i = 0; i < 35; i++) {
-                int color = COLORES_CONFETI[serverWorld.random.nextInt(COLORES_CONFETI.length)];
+                int color = COLORES_CONFETI[serverWorld.getRandom().nextInt(COLORES_CONFETI.length)];
                 DustParticleOptions confeti = new DustParticleOptions(color, 1.1f);
 
-                double vx = mirada.x * 0.4 + (serverWorld.random.nextDouble() - 0.5) * 0.6;
-                double vy = mirada.y * 0.4 + serverWorld.random.nextDouble() * 0.35;
-                double vz = mirada.z * 0.4 + (serverWorld.random.nextDouble() - 0.5) * 0.6;
+                double vx = mirada.x * 0.4 + (serverWorld.getRandom().nextDouble() - 0.5) * 0.6;
+                double vy = mirada.y * 0.4 + serverWorld.getRandom().nextDouble() * 0.35;
+                double vz = mirada.z * 0.4 + (serverWorld.getRandom().nextDouble() - 0.5) * 0.6;
 
                 serverWorld.sendParticles(confeti,
                         origen.x + vx, origen.y + vy, origen.z + vz,
