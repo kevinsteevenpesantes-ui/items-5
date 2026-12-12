@@ -11,12 +11,6 @@ import net.minecraft.world.item.ItemStack;
 
 public class MartilloJugueteItem extends Item {
     private static final SoundEvent[] MOB_SOUNDS = new SoundEvent[]{
-            SoundEvents.PIG_AMBIENT,
-            SoundEvents.COW_HURT,
-            SoundEvents.SHEEP_AMBIENT,
-            SoundEvents.CHICKEN_HURT,
-            SoundEvents.WOLF_BARK.value(),
-            SoundEvents.CAT_MEOW.value(),
             SoundEvents.SLIME_SQUISH,
             SoundEvents.GOAT_SCREAMING_HURT,
             SoundEvents.ZOMBIE_HURT,
@@ -25,8 +19,8 @@ public class MartilloJugueteItem extends Item {
             SoundEvents.ENDERMAN_SCREAM,
             SoundEvents.VILLAGER_YES,
             SoundEvents.VILLAGER_NO,
-            SoundEvents.FROG_AMBIENT.value(),
-            SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM.value()
+            SoundEvents.FROG_AMBIENT,
+            SoundEvents.ALLAY_AMBIENT_WITHOUT_ITEM
     };
 
     public MartilloJugueteItem(Item.Properties settings) {
