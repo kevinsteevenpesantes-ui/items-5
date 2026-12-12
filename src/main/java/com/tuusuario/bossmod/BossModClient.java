@@ -39,9 +39,10 @@ public class BossModClient implements ClientModInitializer {
             });
         });
 
+        InputConstants.Type keyboardType = InputConstants.Type.values()[0];
         keyCambiarModoVehiculo = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.bossmod.cambiar_modo_vehiculo",
-                InputConstants.Type.KEY,
+                keyboardType,
                 KEY_V,
                 VEHICULOS_CATEGORY
         ));
