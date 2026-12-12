@@ -12,8 +12,8 @@ import net.minecraft.world.item.ItemStack;
 public class MartilloJugueteItem extends Item {
     private static final SoundEvent[] FUNNY_SOUNDS = new SoundEvent[]{
             SoundEvents.SLIME_BLOCK_HIT,
-            SoundEvents.ITEM_PICKUP.value(),
-            SoundEvents.GOAT_SCREAMING_HURT.value(),
+            SoundEvents.ITEM_PICKUP,
+            SoundEvents.GOAT_SCREAMING_HURT,
             SoundEvents.SLIME_BLOCK_FALL,
             SoundEvents.NOTE_BLOCK_PLING.value()
     };
