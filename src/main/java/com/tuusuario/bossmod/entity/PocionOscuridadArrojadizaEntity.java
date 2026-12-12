@@ -75,7 +75,7 @@ public class PocionOscuridadArrojadizaEntity extends ThrowableItemProjectile {
             );
 
             serverWorld.sendParticles(
-                    new ItemParticleOption(ParticleTypes.ITEM, this.getItem()),
+                    new ItemParticleOption(ParticleTypes.ITEM, this.getItem().getItem()),
                     this.getX(),
                     this.getY() + 0.15,
                     this.getZ(),
@@ -94,7 +94,7 @@ public class PocionOscuridadArrojadizaEntity extends ThrowableItemProjectile {
                     SoundEvents.SPLASH_POTION_BREAK,
                     SoundSource.NEUTRAL,
                     1.0f,
-                    serverWorld.random.nextFloat() * 0.1f + 0.9f
+                    serverWorld.getRandom().nextFloat() * 0.1f + 0.9f
             );
 
             this.discard();
