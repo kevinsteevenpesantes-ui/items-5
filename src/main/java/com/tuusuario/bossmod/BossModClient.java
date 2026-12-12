@@ -13,9 +13,12 @@ import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
 import net.minecraft.resources.Identifier;
-import org.lwjgl.glfw.GLFW;
 
 public class BossModClient implements ClientModInitializer {
+    private static final int KEY_V = 86;
+    private static final int KEY_X = 88;
+    private static final int KEY_C = 67;
+
     public static final KeyMapping.Category VEHICULOS_CATEGORY =
             KeyMapping.Category.register(Identifier.fromNamespaceAndPath(BossMod.MOD_ID, "vehiculos"));
 
@@ -41,7 +44,7 @@ public class BossModClient implements ClientModInitializer {
         keyCambiarModoVehiculo = KeyMappingHelper.registerKeyMapping(new KeyMapping(
                 "key.bossmod.cambiar_modo_vehiculo",
                 InputConstants.Type.KEYSYM,
-                GLFW.GLFW_KEY_V,
+                KEY_V,
                 VEHICULOS_CATEGORY
         ));
 
@@ -60,8 +63,8 @@ public class BossModClient implements ClientModInitializer {
 
             long windowHandle = client.getWindow().handle();
             boolean toggle = keyCambiarModoVehiculo.consumeClick();
-            boolean subir = InputConstants.isKeyDown(windowHandle, GLFW.GLFW_KEY_X);
-            boolean bajar = InputConstants.isKeyDown(windowHandle, GLFW.GLFW_KEY_C);
+            boolean subir = InputConstants.isKeyDown(windowHandle, KEY_X);
+            boolean bajar = InputConstants.isKeyDown(windowHandle, KEY_C);
 
             if (subir && bajar) {
                 subir = false;
