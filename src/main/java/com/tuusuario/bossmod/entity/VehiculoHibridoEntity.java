@@ -1,6 +1,5 @@
 package com.tuusuario.bossmod.entity;
 
-import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.protocol.Packet;
 import net.minecraft.network.protocol.game.ClientGamePacketListener;
@@ -22,6 +21,8 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.level.storage.ValueInput;
+import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.world.phys.Vec3;
 import org.jetbrains.annotations.Nullable;
 
@@ -74,7 +75,7 @@ public class VehiculoHibridoEntity extends Entity {
                     SoundEvents.PISTON_EXTEND, SoundSource.NEUTRAL, 1.0f, nuevoModo ? 1.4f : 0.8f);
             piloto.sendSystemMessage(Component.literal(nuevoModo
                     ? "§b[Vehiculo] Modo VUELO activado (W/A/S/D + X subir / C bajar)"
-                    : "§a[Vehiculo] Modo RUEDA activado (W/A/S/D)"), true);
+                    : "§a[Vehiculo] Modo RUEDA activado (W/A/S/D)"));
         }
     }
 
@@ -254,12 +255,12 @@ public class VehiculoHibridoEntity extends Entity {
     }
 
     @Override
-    protected void readAdditionalSaveData(CompoundTag nbt) {
-        this.entityData.set(MODO_VUELO, nbt.getBoolean("ModoVuelo").orElse(false));
+    protected void readAdditionalSaveData(ValueInput input) {
+        this.entityData.set(MODO_VUELO, input.getBooleanOr("ModoVuelo", false));
     }
 
     @Override
-    protected void addAdditionalSaveData(CompoundTag nbt) {
-        nbt.putBoolean("ModoVuelo", isModoVuelo());
+    protected void addAdditionalSaveData(ValueOutput output) {
+        output.putBoolean("ModoVuelo", isModoVuelo());
     }
 }
