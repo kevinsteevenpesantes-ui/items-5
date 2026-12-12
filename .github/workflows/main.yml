@@ -25,9 +25,16 @@ jobs:
         with:
           gradle-version: 9.6.0
 
-      - name: Inspect compile classpath JARs
+      - name: Inspect Fabric rendering and 26.3 HUD classes
         run: |
-          gradle dependencies --configuration compileClasspath --console=plain | grep -iE "minecraft|fabric|loom|render|hud|gui" | head -n 60 || true
+          gradle dependencies --configuration compileClasspath --console=plain | grep -iE "render|hud|gui|minecraft" || true
+          echo "=== Searching jars in runner ==="
+          find /home/runner -name "*.jar" ! -name "*-sources.jar" 2>/dev/null | grep -iE "fabric-rendering|minecraft|loom" | head -n 30 || true
+
+          for jar in $(find /home/runner -name "*fabric-rendering*.jar" ! -name "*-sources.jar" 2>/dev/null); do
+            echo "--- JAR: $jar ---"
+            jar tf "$jar" | grep -E "\.class$" | grep -iE "hud|render|gui" || true
+          done
 
       - name: Build mod jar
         run: |
