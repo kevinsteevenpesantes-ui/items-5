@@ -123,7 +123,6 @@ public class BossMod implements ModInitializer {
                     .sized(0.25f, 0.25f)
     );
 
-    // Corregido: namespace MOD_ID en lugar de "item"
     public static final EntityType<VehiculoHibridoEntity> SUV_HELICOPTERO = registerEntity(
             MOD_ID,
             "suv_helicoptero",
@@ -131,7 +130,6 @@ public class BossMod implements ModInitializer {
                     .sized(1.8f, 1.6f)
     );
 
-    // Corregido: namespace MOD_ID en lugar de "item"
     public static final EntityType<VehiculoHibridoEntity> DEPORTIVO_VOLADOR = registerEntity(
             MOD_ID,
             "deportivo_volador",
