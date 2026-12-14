@@ -26,7 +26,7 @@ public class ShurikenItem extends Item {
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
         ItemStack stack = player.getItemInHand(hand);
-        player.getCooldowns().addCooldown(this, COOLDOWN_TICKS);
+        player.getCooldowns().addCooldown(stack, COOLDOWN_TICKS);
 
         level.playSound(
                 null,
@@ -39,7 +39,6 @@ public class ShurikenItem extends Item {
 
         if (!level.isClientSide() && level instanceof ServerLevel serverLevel) {
             ShurikenEntity shuriken = new ShurikenEntity(BossMod.SHURIKEN_ENTITY, serverLevel, player, stack);
-            shuriken.setItem(stack);
             shuriken.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0f, THROW_SPEED, DIVERGENCE);
             serverLevel.addFreshEntity(shuriken);
         }
