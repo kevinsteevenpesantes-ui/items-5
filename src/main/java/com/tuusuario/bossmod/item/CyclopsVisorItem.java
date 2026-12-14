@@ -12,6 +12,7 @@ import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.ProjectileUtil;
 import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.ClipContext;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
@@ -19,7 +20,6 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.HitResult;
 import net.minecraft.world.phys.Vec3;
-import org.joml.Vector3f;
 
 public class CyclopsVisorItem extends Item {
 
@@ -29,8 +29,8 @@ public class CyclopsVisorItem extends Item {
     private static final double KNOCKBACK_STRENGTH = 0.25;
     private static final int COOLDOWN_TICKS = 6;
 
-    private static final DustParticleOptions OPTIC_RED =
-            new DustParticleOptions(new Vector3f(1.0f, 0.05f, 0.05f), 1.35f);
+    // Color rojo óptico en formato RGB empaquetado (0xRRGGBB) para DustParticleOptions en 26.3
+    private static final DustParticleOptions OPTIC_RED = new DustParticleOptions(0xFF0D0D, 1.35f);
 
     public CyclopsVisorItem(Properties properties) {
         super(properties);
@@ -38,7 +38,8 @@ public class CyclopsVisorItem extends Item {
 
     @Override
     public InteractionResult use(Level level, Player player, InteractionHand hand) {
-        player.getCooldowns().addCooldown(this, COOLDOWN_TICKS);
+        ItemStack stack = player.getItemInHand(hand);
+        player.getCooldowns().addCooldown(stack, COOLDOWN_TICKS);
 
         Vec3 eyePos = player.getEyePosition();
         Vec3 lookVec = player.getLookAngle();
@@ -72,9 +73,10 @@ public class CyclopsVisorItem extends Item {
 
             if (entityHit != null) {
                 Entity target = entityHit.getEntity();
-                target.hurtServer(serverLevel, serverLevel.damageSources().playerAttack(player), BEAM_DAMAGE);
+                var source = serverLevel.damageSources().playerAttack(player);
+                target.hurtServer(serverLevel, source, BEAM_DAMAGE);
                 if (target instanceof LivingEntity living) {
-                    living.knockback(KNOCKBACK_STRENGTH, -lookVec.x, -lookVec.z);
+                    living.knockback(KNOCKBACK_STRENGTH, -lookVec.x, -lookVec.z, source, 1.0f, true);
                 }
                 serverLevel.sendParticles(
                         ParticleTypes.CRIT,
