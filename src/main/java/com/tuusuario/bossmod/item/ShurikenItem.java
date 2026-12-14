@@ -1,17 +1,17 @@
-package com.example.bossmod.item;
+package com.tuusuario.bossmod.item;
 
-import com.example.bossmod.entity.ModEntities;
-import com.example.bossmod.entity.ShurikenEntity;
-import net.minecraft.entity.player.PlayerEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.stat.Stats;
-import net.minecraft.util.ActionResult;
-import net.minecraft.util.Hand;
-import net.minecraft.world.World;
+import com.tuusuario.bossmod.BossMod;
+import com.tuusuario.bossmod.entity.ShurikenEntity;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
 
 public class ShurikenItem extends Item {
 
@@ -19,34 +19,34 @@ public class ShurikenItem extends Item {
     private static final float DIVERGENCE = 1.0f;
     private static final int COOLDOWN_TICKS = 8;
 
-    public ShurikenItem(Settings settings) {
-        super(settings);
+    public ShurikenItem(Properties properties) {
+        super(properties);
     }
 
     @Override
-    public ActionResult use(World world, PlayerEntity user, Hand hand) {
-        ItemStack stack = user.getStackInHand(hand);
-        user.getItemCooldownManager().set(this, COOLDOWN_TICKS);
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        player.getCooldowns().addCooldown(this, COOLDOWN_TICKS);
 
-        world.playSound(
+        level.playSound(
                 null,
-                user.getBlockPos(),
-                SoundEvents.ENTITY_SNOWBALL_THROW,
-                SoundCategory.PLAYERS,
+                player.blockPosition(),
+                SoundEvents.SNOWBALL_THROW,
+                SoundSource.PLAYERS,
                 0.7f,
-                1.35f / (world.getRandom().nextFloat() * 0.4f + 0.8f)
+                1.35f / (level.getRandom().nextFloat() * 0.4f + 0.8f)
         );
 
-        if (!world.isClient() && world instanceof ServerWorld serverWorld) {
-            ShurikenEntity shuriken = new ShurikenEntity(ModEntities.SHURIKEN, serverWorld, user, stack);
+        if (!level.isClientSide() && level instanceof ServerLevel serverLevel) {
+            ShurikenEntity shuriken = new ShurikenEntity(BossMod.SHURIKEN_ENTITY, serverLevel, player, stack);
             shuriken.setItem(stack);
-            shuriken.setVelocity(user, user.getPitch(), user.getYaw(), 0.0f, THROW_SPEED, DIVERGENCE);
-            serverWorld.spawnEntity(shuriken);
+            shuriken.shootFromRotation(player, player.getXRot(), player.getYRot(), 0.0f, THROW_SPEED, DIVERGENCE);
+            serverLevel.addFreshEntity(shuriken);
         }
 
-        user.incrementStat(Stats.USED.getOrCreateStat(this));
-        stack.decrementUnlessCreative(1, user);
+        player.awardStat(Stats.ITEM_USED.get(this));
+        stack.consume(1, player);
 
-        return ActionResult.SUCCESS;
+        return InteractionResult.SUCCESS;
     }
 }
