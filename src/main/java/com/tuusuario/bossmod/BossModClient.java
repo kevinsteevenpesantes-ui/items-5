@@ -86,18 +86,15 @@ public class BossModClient implements ClientModInitializer {
                 return;
             }
 
-            if (client.screen != null || !(client.player.getVehicle() instanceof VehiculoHibridoEntity)) {
-                if (ultimoSubir || ultimoBajar) {
-                    ultimoSubir = false;
-                    ultimoBajar = false;
-                    ClientPlayNetworking.send(new ToggleModoVehiculoPayload(false, false, false));
-                }
+            if (!(client.player.getVehicle() instanceof VehiculoHibridoEntity)) {
+                ultimoSubir = false;
+                ultimoBajar = false;
                 return;
             }
 
             boolean toggle = keyCambiarModoVehiculo.consumeClick();
-            boolean subir = InputConstants.isKeyDown(client.getWindow(), KEY_X);
-            boolean bajar = InputConstants.isKeyDown(client.getWindow(), KEY_C);
+            boolean subir = InputConstants.isKeyDown(KEY_X);
+            boolean bajar = InputConstants.isKeyDown(KEY_C);
 
             if (subir && bajar) {
                 subir = false;
