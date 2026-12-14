@@ -1,6 +1,7 @@
 package com.tuusuario.bossmod;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.tuusuario.bossmod.client.ShurikenRenderer;
 import com.tuusuario.bossmod.client.VehiculoHibridoRenderer;
 import com.tuusuario.bossmod.entity.VehiculoHibridoEntity;
 import com.tuusuario.bossmod.network.ToggleModoVehiculoPayload;
@@ -44,7 +45,7 @@ public class BossModClient implements ClientModInitializer {
     public void onInitializeClient() {
         EntityRendererRegistry.register(BossMod.BOLA_PIEDRAS_ENTITY, ThrownItemRenderer::new);
         EntityRendererRegistry.register(BossMod.POCION_OSCURIDAD_ARROJADIZA_ENTITY, ThrownItemRenderer::new);
-        EntityRendererRegistry.register(BossMod.SHURIKEN_ENTITY, ThrownItemRenderer::new);
+        EntityRendererRegistry.register(BossMod.SHURIKEN_ENTITY, ShurikenRenderer::new);
         EntityRendererRegistry.register(BossMod.SUV_HELICOPTERO, VehiculoHibridoRenderer::new);
         EntityRendererRegistry.register(BossMod.DEPORTIVO_VOLADOR, VehiculoHibridoRenderer::new);
 
