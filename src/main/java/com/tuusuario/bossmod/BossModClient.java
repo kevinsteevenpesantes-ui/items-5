@@ -44,6 +44,7 @@ public class BossModClient implements ClientModInitializer {
     public void onInitializeClient() {
         EntityRendererRegistry.register(BossMod.BOLA_PIEDRAS_ENTITY, ThrownItemRenderer::new);
         EntityRendererRegistry.register(BossMod.POCION_OSCURIDAD_ARROJADIZA_ENTITY, ThrownItemRenderer::new);
+        EntityRendererRegistry.register(BossMod.SHURIKEN_ENTITY, ThrownItemRenderer::new);
         EntityRendererRegistry.register(BossMod.SUV_HELICOPTERO, VehiculoHibridoRenderer::new);
         EntityRendererRegistry.register(BossMod.DEPORTIVO_VOLADOR, VehiculoHibridoRenderer::new);
 
@@ -85,15 +86,18 @@ public class BossModClient implements ClientModInitializer {
                 return;
             }
 
-            if (!(client.player.getVehicle() instanceof VehiculoHibridoEntity)) {
-                ultimoSubir = false;
-                ultimoBajar = false;
+            if (client.screen != null || !(client.player.getVehicle() instanceof VehiculoHibridoEntity)) {
+                if (ultimoSubir || ultimoBajar) {
+                    ultimoSubir = false;
+                    ultimoBajar = false;
+                    ClientPlayNetworking.send(new ToggleModoVehiculoPayload(false, false, false));
+                }
                 return;
             }
 
             boolean toggle = keyCambiarModoVehiculo.consumeClick();
-            boolean subir = InputConstants.isKeyDown(KEY_X);
-            boolean bajar = InputConstants.isKeyDown(KEY_C);
+            boolean subir = InputConstants.isKeyDown(client.getWindow(), KEY_X);
+            boolean bajar = InputConstants.isKeyDown(client.getWindow(), KEY_C);
 
             if (subir && bajar) {
                 subir = false;
