@@ -2,8 +2,10 @@ package com.tuusuario.bossmod;
 
 import com.tuusuario.bossmod.entity.BolaPiedrasEntity;
 import com.tuusuario.bossmod.entity.PocionOscuridadArrojadizaEntity;
+import com.tuusuario.bossmod.entity.ShurikenEntity;
 import com.tuusuario.bossmod.entity.VehiculoHibridoEntity;
 import com.tuusuario.bossmod.item.BolaPiedrasItem;
+import com.tuusuario.bossmod.item.CyclopsVisorItem;
 import com.tuusuario.bossmod.item.FlautaOscuraItem;
 import com.tuusuario.bossmod.item.GafasPixelItem;
 import com.tuusuario.bossmod.item.MartilloJugueteItem;
@@ -12,6 +14,7 @@ import com.tuusuario.bossmod.item.PaloRespawnItem;
 import com.tuusuario.bossmod.item.PocionOscuridadArrojadizaItem;
 import com.tuusuario.bossmod.item.PocionOscuridadBebibleItem;
 import com.tuusuario.bossmod.item.SerpentinaItem;
+import com.tuusuario.bossmod.item.ShurikenItem;
 import com.tuusuario.bossmod.item.TirachinaItem;
 import com.tuusuario.bossmod.item.TotemItem;
 import com.tuusuario.bossmod.network.ToggleModoVehiculoPayload;
@@ -91,6 +94,14 @@ public class BossMod implements ModInitializer {
             "martillo_juguete", MartilloJugueteItem::new, new Item.Properties().stacksTo(1)
     );
 
+    public static final Item CYCLOPS_VISOR = registerItem(
+            "cyclops_visor", CyclopsVisorItem::new, new Item.Properties().stacksTo(1)
+    );
+
+    public static final Item SHURIKEN = registerItem(
+            "shuriken", ShurikenItem::new, new Item.Properties().stacksTo(16)
+    );
+
     public static final EntityType<BolaPiedrasEntity> BOLA_PIEDRAS_ENTITY = registerEntity(
             MOD_ID,
             "bola_piedras",
@@ -105,15 +116,24 @@ public class BossMod implements ModInitializer {
                     .sized(0.25f, 0.25f)
     );
 
+    public static final EntityType<ShurikenEntity> SHURIKEN_ENTITY = registerEntity(
+            MOD_ID,
+            "shuriken",
+            EntityType.Builder.<ShurikenEntity>of(ShurikenEntity::new, MobCategory.MISC)
+                    .sized(0.25f, 0.25f)
+    );
+
+    // Corregido: namespace MOD_ID en lugar de "item"
     public static final EntityType<VehiculoHibridoEntity> SUV_HELICOPTERO = registerEntity(
-            "item",
+            MOD_ID,
             "suv_helicoptero",
             EntityType.Builder.of(VehiculoHibridoEntity::new, MobCategory.MISC)
                     .sized(1.8f, 1.6f)
     );
 
+    // Corregido: namespace MOD_ID en lugar de "item"
     public static final EntityType<VehiculoHibridoEntity> DEPORTIVO_VOLADOR = registerEntity(
-            "item",
+            MOD_ID,
             "deportivo_volador",
             EntityType.Builder.of(VehiculoHibridoEntity::new, MobCategory.MISC)
                     .sized(1.8f, 1.3f)
@@ -137,6 +157,8 @@ public class BossMod implements ModInitializer {
                 entries.accept(GAFAS_PIXEL);
                 entries.accept(PALO_RESPAWN);
                 entries.accept(MARTILLO_JUGUETE);
+                entries.accept(CYCLOPS_VISOR);
+                entries.accept(SHURIKEN);
             })
             .build();
 
