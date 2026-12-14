@@ -1,7 +1,6 @@
 package com.tuusuario.bossmod.client;
 
 import com.mojang.blaze3d.vertex.PoseStack;
-import com.mojang.math.Axis;
 import com.tuusuario.bossmod.entity.ShurikenEntity;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.renderer.SubmitNodeCollector;
@@ -11,6 +10,7 @@ import net.minecraft.client.renderer.entity.state.EntityRenderState;
 import net.minecraft.client.renderer.item.ItemStackRenderState;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.world.item.ItemDisplayContext;
+import org.joml.Matrix4f;
 
 public class ShurikenRenderer extends EntityRenderer<ShurikenEntity, ShurikenRenderer.ShurikenRenderState> {
 
@@ -43,13 +43,13 @@ public class ShurikenRenderer extends EntityRenderer<ShurikenEntity, ShurikenRen
     }
 
     @Override
-    public void submit(ShurikenRenderState state, PoseStack poseStack, SubmitNodeCollector collector, net.minecraft.client.renderer.state.CameraRenderState cameraState) {
+    public void submit(ShurikenRenderState state, PoseStack poseStack, SubmitNodeCollector collector) {
         poseStack.pushPose();
         poseStack.scale(0.65f, 0.65f, 0.65f);
-        poseStack.mulPose(Axis.XP.rotationDegrees(90.0f));
-        poseStack.mulPose(Axis.ZP.rotationDegrees(state.spinAngle));
+        poseStack.mulPose(new Matrix4f().rotateX((float) Math.toRadians(90.0f)));
+        poseStack.mulPose(new Matrix4f().rotateZ((float) Math.toRadians(state.spinAngle)));
         state.itemState.submit(poseStack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
         poseStack.popPose();
-        super.submit(state, poseStack, collector, cameraState);
+        super.submit(state, poseStack, collector);
     }
 }
