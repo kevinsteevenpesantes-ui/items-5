@@ -1,42 +1,43 @@
-package com.example.bossmod.entity;
+package com.tuusuario.bossmod.entity;
 
-import com.example.bossmod.item.ModItems;
-import net.minecraft.entity.Entity;
-import net.minecraft.entity.EntityType;
-import net.minecraft.entity.LivingEntity;
-import net.minecraft.entity.projectile.thrown.ThrownItemEntity;
-import net.minecraft.item.Item;
-import net.minecraft.item.ItemStack;
-import net.minecraft.particle.ParticleTypes;
-import net.minecraft.server.world.ServerWorld;
-import net.minecraft.sound.SoundCategory;
-import net.minecraft.sound.SoundEvents;
-import net.minecraft.util.hit.BlockHitResult;
-import net.minecraft.util.hit.EntityHitResult;
-import net.minecraft.world.World;
+import com.tuusuario.bossmod.BossMod;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.sounds.SoundEvents;
+import net.minecraft.sounds.SoundSource;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.throwitemprojectile.ThrowableItemProjectile;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.BlockHitResult;
+import net.minecraft.world.phys.EntityHitResult;
+import net.minecraft.world.phys.Vec3;
 
-public class ShurikenEntity extends ThrownItemEntity {
+public class ShurikenEntity extends ThrowableItemProjectile {
 
-    // 6.0f equivale a 3 corazones sin armadura (similar a una flecha estándar)
+    // Daño similar al de una flecha normal (6.0f = 3 corazones sin armadura)
     private static final float BASE_ARROW_LIKE_DAMAGE = 6.0f;
     private static final int MAX_AIR_TICKS = 45;
 
-    public ShurikenEntity(EntityType<? extends ThrownItemEntity> entityType, World world) {
-        super(entityType, world);
+    public ShurikenEntity(EntityType<? extends ThrowableItemProjectile> entityType, Level level) {
+        super(entityType, level);
     }
 
-    public ShurikenEntity(EntityType<? extends ThrownItemEntity> entityType, World world, LivingEntity owner, ItemStack stack) {
-        super(entityType, owner, world, stack);
+    public ShurikenEntity(EntityType<? extends ThrowableItemProjectile> entityType, Level level, LivingEntity owner, ItemStack stack) {
+        super(entityType, owner, level, stack);
     }
 
     @Override
     protected Item getDefaultItem() {
-        return ModItems.SHURIKEN;
+        return BossMod.SHURIKEN;
     }
 
     @Override
-    protected double getGravity() {
-        // Alcance medio: caída progresiva controlada
+    protected double getDefaultGravity() {
+        // Alcance medio con curva clara
         return 0.055;
     }
 
@@ -44,13 +45,13 @@ public class ShurikenEntity extends ThrownItemEntity {
     public void tick() {
         super.tick();
 
-        if (this.age > MAX_AIR_TICKS) {
+        if (this.tickCount > MAX_AIR_TICKS) {
             this.discard();
             return;
         }
 
-        if (this.getEntityWorld() instanceof ServerWorld serverWorld) {
-            serverWorld.spawnParticles(
+        if (!this.level().isClientSide() && this.level() instanceof ServerLevel serverLevel) {
+            serverLevel.sendParticles(
                     ParticleTypes.CRIT,
                     this.getX(), this.getY() + 0.05, this.getZ(),
                     1, 0.0, 0.0, 0.0, 0.0
@@ -59,29 +60,29 @@ public class ShurikenEntity extends ThrownItemEntity {
     }
 
     @Override
-    protected void onEntityHit(EntityHitResult entityHitResult) {
-        super.onEntityHit(entityHitResult);
-        Entity target = entityHitResult.getEntity();
+    protected void onHitEntity(EntityHitResult result) {
+        super.onHitEntity(result);
+        Entity target = result.getEntity();
         Entity owner = this.getOwner();
 
-        if (!this.getEntityWorld().isClient() && this.getEntityWorld() instanceof ServerWorld serverWorld) {
-            var damageSource = owner instanceof LivingEntity livingOwner
-                    ? serverWorld.getDamageSources().thrown(this, livingOwner)
-                    : serverWorld.getDamageSources().thrown(this, null);
+        if (!this.level().isClientSide() && this.level() instanceof ServerLevel serverLevel) {
+            var source = owner instanceof LivingEntity livingOwner
+                    ? serverLevel.damageSources().thrown(this, livingOwner)
+                    : serverLevel.damageSources().thrown(this, null);
 
-            target.damage(serverWorld, damageSource, BASE_ARROW_LIKE_DAMAGE);
+            target.hurtServer(serverLevel, source, BASE_ARROW_LIKE_DAMAGE);
 
-            serverWorld.playSound(
+            serverLevel.playSound(
                     null,
-                    this.getBlockPos(),
-                    SoundEvents.ENTITY_ARROW_HIT,
-                    SoundCategory.PLAYERS,
+                    this.blockPosition(),
+                    SoundEvents.ARROW_HIT,
+                    SoundSource.PLAYERS,
                     0.9f,
                     1.25f
             );
-            serverWorld.spawnParticles(
+            serverLevel.sendParticles(
                     ParticleTypes.SWEEP_ATTACK,
-                    target.getX(), target.getBodyY(0.5), target.getZ(),
+                    target.getX(), target.getY(0.5), target.getZ(),
                     1, 0.0, 0.0, 0.0, 0.0
             );
             this.discard();
@@ -89,19 +90,19 @@ public class ShurikenEntity extends ThrownItemEntity {
     }
 
     @Override
-    protected void onBlockHit(BlockHitResult blockHitResult) {
-        super.onBlockHit(blockHitResult);
-        if (!this.getEntityWorld().isClient() && this.getEntityWorld() instanceof ServerWorld serverWorld) {
-            var pos = blockHitResult.getPos();
-            serverWorld.playSound(
+    protected void onHitBlock(BlockHitResult result) {
+        super.onHitBlock(result);
+        if (!this.level().isClientSide() && this.level() instanceof ServerLevel serverLevel) {
+            Vec3 pos = result.getLocation();
+            serverLevel.playSound(
                     null,
-                    pos.x, pos.y, pos.z,
-                    SoundEvents.BLOCK_METAL_HIT,
-                    SoundCategory.PLAYERS,
+                    this.blockPosition(),
+                    SoundEvents.METAL_HIT,
+                    SoundSource.PLAYERS,
                     0.6f,
                     1.4f
             );
-            serverWorld.spawnParticles(
+            serverLevel.sendParticles(
                     ParticleTypes.CRIT,
                     pos.x, pos.y, pos.z,
                     4, 0.05, 0.05, 0.05, 0.02
