@@ -8,7 +8,7 @@ import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
-import net.minecraft.world.entity.projectile.throwitemprojectile.Snowball;
+import net.minecraft.world.entity.projectile.ThrowableItemProjectile;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -16,21 +16,18 @@ import net.minecraft.world.phys.BlockHitResult;
 import net.minecraft.world.phys.EntityHitResult;
 import net.minecraft.world.phys.Vec3;
 
-public class ShurikenEntity extends Snowball {
+public class ShurikenEntity extends ThrowableItemProjectile {
 
     // Daño similar al de una flecha normal (6.0f = 3 corazones sin armadura)
     private static final float BASE_ARROW_LIKE_DAMAGE = 6.0f;
     private static final int MAX_AIR_TICKS = 45;
 
-    public ShurikenEntity(EntityType<? extends Snowball> entityType, Level level) {
+    public ShurikenEntity(EntityType<? extends ThrowableItemProjectile> entityType, Level level) {
         super(entityType, level);
     }
 
-    public ShurikenEntity(EntityType<? extends Snowball> entityType, Level level, LivingEntity owner, ItemStack stack) {
-        super(entityType, level);
-        this.setOwner(owner);
-        this.setPos(owner.getX(), owner.getEyeY() - 0.1, owner.getZ());
-        this.setItem(stack);
+    public ShurikenEntity(EntityType<? extends ThrowableItemProjectile> entityType, Level level, LivingEntity owner, ItemStack stack) {
+        super(entityType, owner, level, stack);
     }
 
     @Override
@@ -64,6 +61,7 @@ public class ShurikenEntity extends Snowball {
 
     @Override
     protected void onHitEntity(EntityHitResult result) {
+        super.onHitEntity(result);
         Entity target = result.getEntity();
         Entity owner = this.getOwner();
 
