@@ -1,55 +1,23 @@
 package com.tuusuario.bossmod.client;
 
-import com.mojang.blaze3d.vertex.PoseStack;
 import com.tuusuario.bossmod.entity.ShurikenEntity;
-import net.minecraft.client.Minecraft;
-import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.EntityRenderer;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.state.EntityRenderState;
-import net.minecraft.client.renderer.item.ItemStackRenderState;
-import net.minecraft.client.renderer.texture.OverlayTexture;
-import net.minecraft.world.item.ItemDisplayContext;
-import org.joml.Matrix4f;
 
-public class ShurikenRenderer extends EntityRenderer<ShurikenEntity, ShurikenRenderer.ShurikenRenderState> {
-
-    public static class ShurikenRenderState extends EntityRenderState {
-        public float spinAngle;
-        public final ItemStackRenderState itemState = new ItemStackRenderState();
-    }
+public class ShurikenRenderer extends EntityRenderer<ShurikenEntity, EntityRenderState> {
 
     public ShurikenRenderer(EntityRendererProvider.Context context) {
         super(context);
     }
 
     @Override
-    public ShurikenRenderState createRenderState() {
-        return new ShurikenRenderState();
+    public EntityRenderState createRenderState() {
+        return new EntityRenderState();
     }
 
     @Override
-    public void extractRenderState(ShurikenEntity entity, ShurikenRenderState state, float partialTick) {
+    public void extractRenderState(ShurikenEntity entity, EntityRenderState state, float partialTick) {
         super.extractRenderState(entity, state, partialTick);
-        state.spinAngle = (entity.tickCount + partialTick) * 42.0f;
-        Minecraft.getInstance().getItemModelResolver().updateForTopItem(
-                state.itemState,
-                entity.getItemStack(),
-                ItemDisplayContext.FIXED,
-                entity.level(),
-                null,
-                entity.getId()
-        );
-    }
-
-    @Override
-    public void submit(ShurikenRenderState state, PoseStack poseStack, SubmitNodeCollector collector) {
-        poseStack.pushPose();
-        poseStack.scale(0.75f, 0.75f, 0.75f);
-        poseStack.mulPose(new Matrix4f().rotateX((float) Math.toRadians(90.0f)));
-        poseStack.mulPose(new Matrix4f().rotateZ((float) Math.toRadians(state.spinAngle)));
-        state.itemState.submit(poseStack, collector, state.lightCoords, OverlayTexture.NO_OVERLAY, state.outlineColor);
-        poseStack.popPose();
-        super.submit(state, poseStack, collector);
     }
 }
