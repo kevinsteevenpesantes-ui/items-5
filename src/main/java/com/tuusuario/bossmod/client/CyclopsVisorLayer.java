@@ -35,43 +35,66 @@ public class CyclopsVisorLayer<S extends HumanoidRenderState, M extends Humanoid
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 
+        // frente: [3, 7, 3] -> [13, 10, 4] (UV principal 0,0)
         root.addOrReplaceChild(
-                "front_frame",
+                "frente",
                 CubeListBuilder.create()
                         .texOffs(0, 0)
-                        .addBox(-4.5f, -6.5f, -5.2f, 9.0f, 2.5f, 1.4f, new CubeDeformation(0.05f)),
+                        .addBox(-5.0f, -5.5f, -5.2f, 10.0f, 3.0f, 1.2f, new CubeDeformation(0.02f)),
                 PartPose.ZERO
         );
 
+        // patilla_izq: [3, 7.5, 4] -> [4, 9.5, 13] (UV 0,8)
         root.addOrReplaceChild(
-                "temple_left",
+                "patilla_izq",
                 CubeListBuilder.create()
-                        .texOffs(0, 6)
-                        .addBox(-4.8f, -6.0f, -4.2f, 1.0f, 1.6f, 8.6f, CubeDeformation.NONE),
+                        .texOffs(0, 8)
+                        .addBox(-5.0f, -5.0f, -4.0f, 1.0f, 2.0f, 9.0f, CubeDeformation.NONE),
                 PartPose.ZERO
         );
 
+        // patilla_izq_punta: [3, 6.5, 12] -> [4, 7.5, 13] (UV 0,16)
         root.addOrReplaceChild(
-                "temple_right",
+                "patilla_izq_punta",
                 CubeListBuilder.create()
-                        .texOffs(0, 6)
-                        .addBox(3.8f, -6.0f, -4.2f, 1.0f, 1.6f, 8.6f, CubeDeformation.NONE),
+                        .texOffs(0, 16)
+                        .addBox(-5.0f, -3.0f, 4.0f, 1.0f, 1.0f, 1.0f, CubeDeformation.NONE),
                 PartPose.ZERO
         );
 
+        // disco_izq: [2.5, 7, 4] -> [3.0, 10, 7] (UV 24,0)
         root.addOrReplaceChild(
-                "disc_left",
+                "disco_izq",
                 CubeListBuilder.create()
-                        .texOffs(18, 0)
-                        .addBox(-5.3f, -6.2f, -1.6f, 0.7f, 2.2f, 2.2f, CubeDeformation.NONE),
+                        .texOffs(24, 0)
+                        .addBox(-5.6f, -5.5f, -4.0f, 0.6f, 3.0f, 3.0f, CubeDeformation.NONE),
                 PartPose.ZERO
         );
 
+        // patilla_der: [12, 7.5, 4] -> [13, 9.5, 13] (UV 0,8)
         root.addOrReplaceChild(
-                "disc_right",
+                "patilla_der",
                 CubeListBuilder.create()
-                        .texOffs(18, 0)
-                        .addBox(4.6f, -6.2f, -1.6f, 0.7f, 2.2f, 2.2f, CubeDeformation.NONE),
+                        .texOffs(0, 8)
+                        .addBox(4.0f, -5.0f, -4.0f, 1.0f, 2.0f, 9.0f, CubeDeformation.NONE),
+                PartPose.ZERO
+        );
+
+        // patilla_der_punta: [12, 6.5, 12] -> [13, 7.5, 13] (UV 0,16)
+        root.addOrReplaceChild(
+                "patilla_der_punta",
+                CubeListBuilder.create()
+                        .texOffs(0, 16)
+                        .addBox(4.0f, -3.0f, 4.0f, 1.0f, 1.0f, 1.0f, CubeDeformation.NONE),
+                PartPose.ZERO
+        );
+
+        // disco_der: [13, 7, 4] -> [13.5, 10, 7] (UV 24,0)
+        root.addOrReplaceChild(
+                "disco_der",
+                CubeListBuilder.create()
+                        .texOffs(24, 0)
+                        .addBox(5.0f, -5.5f, -4.0f, 0.6f, 3.0f, 3.0f, CubeDeformation.NONE),
                 PartPose.ZERO
         );
 
@@ -86,7 +109,6 @@ public class CyclopsVisorLayer<S extends HumanoidRenderState, M extends Humanoid
 
         poseStack.pushPose();
         getParentModel().head.translateAndRotate(poseStack);
-        poseStack.translate(0.0f, 0.0f, -0.02f);
 
         collector.submitModelPart(
                 visorRoot,
