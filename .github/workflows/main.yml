@@ -24,20 +24,24 @@ jobs:
         uses: gradle/gradle-build-action@v3
         with:
           gradle-version: 9.6.0
+          cache-read-only: false
 
       - name: Build mod jar
+        env:
+          GRADLE_OPTS: "-Dorg.gradle.daemon=false -Xmx2G -Dfile.encoding=UTF-8"
         run: |
-          set -o pipefail
-          for intento in 1 2 3; do
+          set -euo pipefail
+          for intento in 1 2 3 4; do
             echo "=== Build attempt $intento ==="
             if gradle build --stacktrace --no-daemon; then
               break
             fi
-            if [ "$intento" -eq 3 ]; then
+            if [ "$intento" -eq 4 ]; then
               exit 1
             fi
-            echo "Retrying after 10s..."
-            sleep 10
+            sleep_sec=$((intento * 20))
+            echo "Retrying after ${sleep_sec}s..."
+            sleep "$sleep_sec"
           done
           echo "=== Files in build/libs ==="
           ls -la build/libs || true
@@ -45,8 +49,8 @@ jobs:
       - name: Inspect GuiGraphicsExtractor methods
         if: always()
         run: |
-          MC_JAR=$(find / -name "*minecraft*26.3*.jar" ! -name "*-sources.jar" 2>/dev/null | head -n 1)
-          [ -z "$MC_JAR" ] && MC_JAR=$(find / -name "minecraft-merged*.jar" ! -name "*-sources.jar" 2>/dev/null | head -n 1)
+          MC_JAR=$(find / -name "*minecraft*26.3*.jar" ! -name "*-sources.jar" 2>/dev/null | head -n 1 || true)
+          [ -z "$MC_JAR" ] && MC_JAR=$(find / -name "minecraft-merged*.jar" ! -name "*-sources.jar" 2>/dev/null | head -n 1 || true)
           echo "MC_JAR=$MC_JAR"
           if [ -n "$MC_JAR" ]; then
             javap -cp "$MC_JAR" -p net.minecraft.client.gui.GuiGraphicsExtractor | grep -iE "item|stack|sprite|blit|gui|texture|icon|render" || true
