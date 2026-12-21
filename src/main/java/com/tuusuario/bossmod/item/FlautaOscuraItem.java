@@ -53,7 +53,6 @@ public class FlautaOscuraItem extends Item {
                 mob.setTarget(null);
                 mob.getNavigation().stop();
                 mob.push(dir.x * fuerza, 0.28, dir.z * fuerza);
-                mob.hasImpulse = true;
                 mob.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1, false, true));
             }
 
