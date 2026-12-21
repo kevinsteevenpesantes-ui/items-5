@@ -23,8 +23,7 @@ import net.minecraft.world.phys.Vec3;
 
 public class ShurikenEntity extends Projectile {
 
-    // 6.0f = 3 corazones sin armadura (daño base similar a una flecha normal)
-    private static final float BASE_ARROW_LIKE_DAMAGE = 6.0f;
+    private static final float BASE_SHURIKEN_DAMAGE = 6.0f;
     private static final double GRAVITY = 0.055;
     private static final int MAX_AIR_TICKS = 45;
 
@@ -105,9 +104,9 @@ public class ShurikenEntity extends Projectile {
         this.setPos(next.x, next.y, next.z);
         this.setDeltaMovement(vel.x * 0.99, vel.y * 0.99 - GRAVITY, vel.z * 0.99);
 
-        if (!this.level().isClientSide() && this.level() instanceof ServerLevel serverLevel) {
+        if (!this.level().isClientSide() && this.level() instanceof ServerLevel serverLevel && this.tickCount % 2 == 0) {
             serverLevel.sendParticles(
-                    ParticleTypes.CRIT,
+                    ParticleTypes.SWEEP_ATTACK,
                     this.getX(), this.getY() + 0.05, this.getZ(),
                     1, 0.0, 0.0, 0.0, 0.0
             );
@@ -134,20 +133,20 @@ public class ShurikenEntity extends Projectile {
                     ? serverLevel.damageSources().thrown(this, livingOwner)
                     : serverLevel.damageSources().thrown(this, null);
 
-            target.hurtServer(serverLevel, source, BASE_ARROW_LIKE_DAMAGE);
+            target.hurtServer(serverLevel, source, BASE_SHURIKEN_DAMAGE);
 
             serverLevel.playSound(
                     null,
                     this.blockPosition(),
-                    SoundEvents.ARROW_HIT,
+                    SoundEvents.PLAYER_ATTACK_SWEEP,
                     SoundSource.PLAYERS,
-                    0.9f,
-                    1.25f
+                    0.95f,
+                    1.35f
             );
             serverLevel.sendParticles(
                     ParticleTypes.SWEEP_ATTACK,
                     target.getX(), target.getY(0.5), target.getZ(),
-                    1, 0.0, 0.0, 0.0, 0.0
+                    2, 0.05, 0.05, 0.05, 0.0
             );
             this.discard();
         }
@@ -163,11 +162,11 @@ public class ShurikenEntity extends Projectile {
                     this.blockPosition(),
                     SoundEvents.METAL_HIT,
                     SoundSource.PLAYERS,
-                    0.6f,
-                    1.4f
+                    0.65f,
+                    1.45f
             );
             serverLevel.sendParticles(
-                    ParticleTypes.CRIT,
+                    ParticleTypes.SMOKE,
                     pos.x, pos.y, pos.z,
                     4, 0.05, 0.05, 0.05, 0.02
             );
