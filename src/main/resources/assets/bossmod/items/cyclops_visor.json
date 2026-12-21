@@ -1,6 +1,6 @@
 {
-  "parent": "minecraft:item/generated",
-  "textures": {
+  "model": {
+    "type": "minecraft:model",
     "model": "bossmod:item/cyclops_visor"
   }
 }
