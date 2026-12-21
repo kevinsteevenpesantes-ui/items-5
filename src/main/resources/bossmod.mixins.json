@@ -5,6 +5,9 @@
   "mixins": [
     "LivingEntityTotemMixin"
   ],
+  "client": [
+    "PlayerRendererVisorMixin"
+  ],
   "injectors": {
     "defaultRequire": 1
   }
