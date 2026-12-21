@@ -91,7 +91,7 @@ public class CyclopsVisorLayer<S extends HumanoidRenderState, M extends Humanoid
         collector.submitModelPart(
                 visorRoot,
                 poseStack,
-                RenderTypes.entityCutoutNoCull(TEXTURE),
+                RenderTypes.entityCutout(TEXTURE),
                 light,
                 OverlayTexture.NO_OVERLAY,
                 null
