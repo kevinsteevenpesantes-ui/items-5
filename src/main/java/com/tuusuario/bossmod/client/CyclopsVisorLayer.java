@@ -3,20 +3,20 @@ package com.tuusuario.bossmod.client;
 import com.mojang.blaze3d.vertex.PoseStack;
 import com.tuusuario.bossmod.BossMod;
 import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.geom.ModelPart;
 import net.minecraft.client.model.geom.PartPose;
 import net.minecraft.client.model.geom.builders.CubeDeformation;
 import net.minecraft.client.model.geom.builders.CubeListBuilder;
 import net.minecraft.client.model.geom.builders.LayerDefinition;
 import net.minecraft.client.model.geom.builders.MeshDefinition;
 import net.minecraft.client.model.geom.builders.PartDefinition;
-import net.minecraft.client.renderer.RenderType;
 import net.minecraft.client.renderer.SubmitNodeCollector;
 import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.layers.RenderLayer;
 import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
+import net.minecraft.client.renderer.rendertype.RenderTypes;
 import net.minecraft.client.renderer.texture.OverlayTexture;
 import net.minecraft.resources.Identifier;
-import net.minecraft.world.entity.EquipmentSlot;
 
 public class CyclopsVisorLayer<S extends HumanoidRenderState, M extends HumanoidModel<S>>
         extends RenderLayer<S, M> {
@@ -24,7 +24,7 @@ public class CyclopsVisorLayer<S extends HumanoidRenderState, M extends Humanoid
     private static final Identifier TEXTURE =
             Identifier.fromNamespaceAndPath(BossMod.MOD_ID, "textures/item/proyectarse.png");
 
-    private final net.minecraft.client.model.geom.ModelPart visorRoot;
+    private final ModelPart visorRoot;
 
     public CyclopsVisorLayer(RenderLayerParent<S, M> parent) {
         super(parent);
@@ -35,7 +35,6 @@ public class CyclopsVisorLayer<S extends HumanoidRenderState, M extends Humanoid
         MeshDefinition mesh = new MeshDefinition();
         PartDefinition root = mesh.getRoot();
 
-        // Marco frontal amarillo alineado a los ojos (cabeza va de y=-8 a y=0, frente en z=-4)
         root.addOrReplaceChild(
                 "front_frame",
                 CubeListBuilder.create()
@@ -44,7 +43,6 @@ public class CyclopsVisorLayer<S extends HumanoidRenderState, M extends Humanoid
                 PartPose.ZERO
         );
 
-        // Patilla izquierda
         root.addOrReplaceChild(
                 "temple_left",
                 CubeListBuilder.create()
@@ -53,7 +51,6 @@ public class CyclopsVisorLayer<S extends HumanoidRenderState, M extends Humanoid
                 PartPose.ZERO
         );
 
-        // Patilla derecha
         root.addOrReplaceChild(
                 "temple_right",
                 CubeListBuilder.create()
@@ -62,7 +59,6 @@ public class CyclopsVisorLayer<S extends HumanoidRenderState, M extends Humanoid
                 PartPose.ZERO
         );
 
-        // Detalle circular lateral izquierdo
         root.addOrReplaceChild(
                 "disc_left",
                 CubeListBuilder.create()
@@ -71,7 +67,6 @@ public class CyclopsVisorLayer<S extends HumanoidRenderState, M extends Humanoid
                 PartPose.ZERO
         );
 
-        // Detalle circular lateral derecho
         root.addOrReplaceChild(
                 "disc_right",
                 CubeListBuilder.create()
@@ -85,8 +80,7 @@ public class CyclopsVisorLayer<S extends HumanoidRenderState, M extends Humanoid
 
     @Override
     public void submit(PoseStack poseStack, SubmitNodeCollector collector, int light, S state, float yRot, float xRot) {
-        if (state.getEquipment(EquipmentSlot.HEAD).isEmpty()
-                || !state.getEquipment(EquipmentSlot.HEAD).is(BossMod.CYCLOPS_VISOR)) {
+        if (state.headEquipment.isEmpty() || !state.headEquipment.is(BossMod.CYCLOPS_VISOR)) {
             return;
         }
 
@@ -97,7 +91,7 @@ public class CyclopsVisorLayer<S extends HumanoidRenderState, M extends Humanoid
         collector.submitModelPart(
                 visorRoot,
                 poseStack,
-                RenderType.entityCutoutNoCull(TEXTURE),
+                RenderTypes.entityCutoutNoCull(TEXTURE),
                 light,
                 OverlayTexture.NO_OVERLAY,
                 null
