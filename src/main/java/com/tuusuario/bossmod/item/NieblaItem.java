@@ -4,55 +4,79 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
-import net.minecraft.world.phys.AABB;
 
-import java.util.List;
+import java.util.Set;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 public class NieblaItem extends Item {
-    private static final double RADIO_NIEBLA = 16.0;
 
-    public NieblaItem(Item.Properties settings) {
+    private static final int DURATION_TICKS = 20 * 12; // 12 segundos
+    private static final int COOLDOWN_TICKS = 20 * 5;
+    private static final Set<UUID> OCULTOS_COMPLETOS = ConcurrentHashMap.newKeySet();
+
+    public NieblaItem(Settings settings) {
         super(settings);
     }
 
+    public static boolean estaOcultoPorNiebla(Player player) {
+        if (player == null) {
+            return false;
+        }
+        return OCULTOS_COMPLETOS.contains(player.getUUID()) || player.hasEffect(MobEffects.INVISIBILITY);
+    }
+
+    public static void limpiarOcultos(ServerLevel level) {
+        level.players().forEach(player -> {
+            if (!player.hasEffect(MobEffects.INVISIBILITY)) {
+                OCULTOS_COMPLETOS.remove(player.getUUID());
+            }
+        });
+    }
+
     @Override
-    public InteractionResult use(Level world, Player user, InteractionHand hand) {
-        ItemStack stack = user.getItemInHand(hand);
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        player.getCooldowns().addCooldown(stack, COOLDOWN_TICKS);
 
-        if (!world.isClientSide() && world instanceof ServerLevel serverWorld) {
-            serverWorld.playSound(null, user.getX(), user.getY(), user.getZ(),
-                    SoundEvents.ENDER_DRAGON_FLAP, SoundSource.PLAYERS, 0.9f, 0.6f);
+        if (!level.isClientSide() && level instanceof ServerLevel serverLevel) {
+            OCULTOS_COMPLETOS.add(player.getUUID());
+            player.addEffect(new MobEffectInstance(
+                    MobEffects.INVISIBILITY,
+                    DURATION_TICKS,
+                    0,
+                    false,
+                    false,
+                    true
+            ));
+            player.setInvisible(true);
 
-            serverWorld.sendParticles(ParticleTypes.CAMPFIRE_COSY_SMOKE,
-                    user.getX(), user.getY() + 0.8, user.getZ(),
-                    180, 6.0, 2.0, 6.0, 0.02);
-            serverWorld.sendParticles(ParticleTypes.CLOUD,
-                    user.getX(), user.getY() + 1.0, user.getZ(),
-                    140, 5.5, 1.5, 5.5, 0.03);
-
-            AABB zona = user.getBoundingBox().inflate(RADIO_NIEBLA);
-            List<LivingEntity> objetivos = serverWorld.getEntitiesOfClass(LivingEntity.class, zona, e -> e != user);
-            for (LivingEntity objetivo : objetivos) {
-                objetivo.addEffect(new MobEffectInstance(MobEffects.BLINDNESS, 140, 0));
-                objetivo.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 140, 1));
-            }
-            user.addEffect(new MobEffectInstance(MobEffects.INVISIBILITY, 140, 0));
-            user.getCooldowns().addCooldown(stack, 60);
-
-            if (!user.getAbilities().instabuild) {
-                stack.shrink(1);
-            }
+            serverLevel.sendParticles(
+                    ParticleTypes.CAMPFIRE_COSY_SMOKE,
+                    player.getX(), player.getY() + 1.0, player.getZ(),
+                    36, 0.7, 0.8, 0.7, 0.02
+            );
+            serverLevel.playSound(
+                    null,
+                    player.blockPosition(),
+                    SoundEvents.GENERIC_EXTINGUISH_FIRE,
+                    SoundSource.PLAYERS,
+                    0.9f,
+                    1.15f
+            );
         }
 
+        player.awardStat(Stats.ITEM_USED.get(this));
+        stack.consume(1, player);
         return InteractionResult.SUCCESS;
     }
 }
