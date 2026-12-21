@@ -25,8 +25,8 @@ public class FlautaOscuraItem extends Item {
     private static final double RADIO_REPULSION = 10.0;
     private static final int COOLDOWN_TICKS = 40;
 
-    public FlautaOscuraItem(Settings settings) {
-        super(settings);
+    public FlautaOscuraItem(Properties properties) {
+        super(properties);
     }
 
     @Override
@@ -44,7 +44,7 @@ public class FlautaOscuraItem extends Item {
 
             for (Mob mob : hostiles) {
                 Vec3 away = mob.position().subtract(player.position());
-                double dist = away.horizontalLength();
+                double dist = Math.hypot(away.x, away.z);
                 Vec3 dir = dist > 0.001
                         ? new Vec3(away.x / dist, 0.0, away.z / dist)
                         : new Vec3(1.0, 0.0, 0.0);
@@ -53,7 +53,7 @@ public class FlautaOscuraItem extends Item {
                 mob.setTarget(null);
                 mob.getNavigation().stop();
                 mob.push(dir.x * fuerza, 0.28, dir.z * fuerza);
-                mob.hurtMarked = true;
+                mob.hasImpulse = true;
                 mob.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1, false, true));
             }
 
@@ -65,7 +65,7 @@ public class FlautaOscuraItem extends Item {
             serverLevel.playSound(
                     null,
                     player.blockPosition(),
-                    SoundEvents.GOAT_HORN_SOUND.value(),
+                    SoundEvents.NOTE_BLOCK_FLUTE.value(),
                     SoundSource.PLAYERS,
                     0.85f,
                     0.75f
