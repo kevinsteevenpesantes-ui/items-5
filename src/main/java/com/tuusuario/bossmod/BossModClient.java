@@ -1,6 +1,7 @@
 package com.tuusuario.bossmod;
 
 import com.mojang.blaze3d.platform.InputConstants;
+import com.tuusuario.bossmod.client.CyclopsVisorLayer;
 import com.tuusuario.bossmod.client.ShurikenRenderer;
 import com.tuusuario.bossmod.client.VehiculoHibridoRenderer;
 import com.tuusuario.bossmod.entity.VehiculoHibridoEntity;
@@ -11,13 +12,18 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents;
 import net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper;
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking;
 import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry;
+import net.fabricmc.fabric.api.client.rendering.v1.LivingEntityFeatureRendererRegistrationCallback;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.HudElementRegistry;
 import net.fabricmc.fabric.api.client.rendering.v1.hud.VanillaHudElements;
 import net.minecraft.client.DeltaTracker;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.renderer.entity.LivingEntityRenderer;
+import net.minecraft.client.renderer.entity.RenderLayerParent;
 import net.minecraft.client.renderer.entity.ThrownItemRenderer;
+import net.minecraft.client.renderer.entity.state.HumanoidRenderState;
 import net.minecraft.resources.Identifier;
 import net.minecraft.util.Mth;
 import net.minecraft.world.item.ItemStack;
@@ -48,6 +54,16 @@ public class BossModClient implements ClientModInitializer {
         EntityRendererRegistry.register(BossMod.SHURIKEN_ENTITY, ShurikenRenderer::new);
         EntityRendererRegistry.register(BossMod.SUV_HELICOPTERO, VehiculoHibridoRenderer::new);
         EntityRendererRegistry.register(BossMod.DEPORTIVO_VOLADOR, VehiculoHibridoRenderer::new);
+
+        LivingEntityFeatureRendererRegistrationCallback.EVENT.register((entityType, entityRenderer, registrationHelper, context) -> {
+            if (entityRenderer instanceof LivingEntityRenderer<?, ?, ?> livingRenderer
+                    && livingRenderer.getModel() instanceof HumanoidModel<?>) {
+                @SuppressWarnings("unchecked")
+                RenderLayerParent<HumanoidRenderState, HumanoidModel<HumanoidRenderState>> parent =
+                        (RenderLayerParent<HumanoidRenderState, HumanoidModel<HumanoidRenderState>>) entityRenderer;
+                registrationHelper.register(new CyclopsVisorLayer<>(parent));
+            }
+        });
 
         ClientPlayNetworking.registerGlobalReceiver(TotemAnimacionPayload.ID, (payload, context) -> {
             context.client().execute(() -> {
