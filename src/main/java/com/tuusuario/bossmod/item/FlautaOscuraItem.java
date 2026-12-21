@@ -4,15 +4,16 @@ import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
+import net.minecraft.stats.Stats;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
-import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.monster.Enemy;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.ItemUseAnimation;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
@@ -20,55 +21,58 @@ import net.minecraft.world.phys.Vec3;
 import java.util.List;
 
 public class FlautaOscuraItem extends Item {
-    private static final float[] NOTAS_PITCH = {0.75f, 0.89f, 1.0f, 1.12f, 1.33f};
 
-    public FlautaOscuraItem(Item.Properties settings) {
+    private static final double RADIO_REPULSION = 10.0;
+    private static final int COOLDOWN_TICKS = 40;
+
+    public FlautaOscuraItem(Settings settings) {
         super(settings);
     }
 
     @Override
-    public InteractionResult use(Level world, Player user, InteractionHand hand) {
-        ItemStack stack = user.getItemInHand(hand);
-        user.startUsingItem(hand);
+    public InteractionResult use(Level level, Player player, InteractionHand hand) {
+        ItemStack stack = player.getItemInHand(hand);
+        player.getCooldowns().addCooldown(stack, COOLDOWN_TICKS);
 
-        if (!world.isClientSide() && world instanceof ServerLevel serverWorld) {
-            int notaIndex = serverWorld.getRandom().nextInt(NOTAS_PITCH.length);
-            float pitch = NOTAS_PITCH[notaIndex];
+        if (!level.isClientSide() && level instanceof ServerLevel serverLevel) {
+            AABB area = player.getBoundingBox().inflate(RADIO_REPULSION);
+            List<Mob> hostiles = serverLevel.getEntitiesOfClass(
+                    Mob.class,
+                    area,
+                    mob -> mob instanceof Enemy && mob.isAlive()
+            );
 
-            serverWorld.playSound(null, user.getX(), user.getY(), user.getZ(),
-                    SoundEvents.NOTE_BLOCK_FLUTE.value(), SoundSource.PLAYERS, 1.5f, pitch);
+            for (Mob mob : hostiles) {
+                Vec3 away = mob.position().subtract(player.position());
+                double dist = away.horizontalLength();
+                Vec3 dir = dist > 0.001
+                        ? new Vec3(away.x / dist, 0.0, away.z / dist)
+                        : new Vec3(1.0, 0.0, 0.0);
 
-            serverWorld.sendParticles(ParticleTypes.NOTE,
-                    user.getX(), user.getEyeY() + 0.3, user.getZ(),
-                    5, 0.4, 0.2, 0.4, notaIndex / 24.0);
-
-            AABB area = user.getBoundingBox().inflate(8.0);
-            List<LivingEntity> entidades = serverWorld.getEntitiesOfClass(LivingEntity.class, area, e -> e != user);
-            for (LivingEntity entidad : entidades) {
-                if (entidad instanceof Player aliado) {
-                    aliado.addEffect(new MobEffectInstance(MobEffects.SPEED, 160, 0));
-                    aliado.addEffect(new MobEffectInstance(MobEffects.REGENERATION, 80, 0));
-                } else {
-                    double dx = entidad.getX() - user.getX();
-                    double dz = entidad.getZ() - user.getZ();
-                    Vec3 empuje = new Vec3(-dx, 0.0, -dz).normalize().scale(0.6);
-                    entidad.push(empuje.x, 0.25, empuje.z);
-                }
+                double fuerza = Math.max(0.65, (RADIO_REPULSION - dist) * 0.16);
+                mob.setTarget(null);
+                mob.getNavigation().stop();
+                mob.push(dir.x * fuerza, 0.28, dir.z * fuerza);
+                mob.hurtMarked = true;
+                mob.addEffect(new MobEffectInstance(MobEffects.SLOWNESS, 60, 1, false, true));
             }
-            user.addEffect(new MobEffectInstance(MobEffects.SPEED, 160, 0));
-            user.getCooldowns().addCooldown(stack, 25);
+
+            serverLevel.sendParticles(
+                    ParticleTypes.NOTE,
+                    player.getX(), player.getY() + 1.4, player.getZ(),
+                    20, 1.4, 0.6, 1.4, 0.15
+            );
+            serverLevel.playSound(
+                    null,
+                    player.blockPosition(),
+                    SoundEvents.GOAT_HORN_SOUND.value(),
+                    SoundSource.PLAYERS,
+                    0.85f,
+                    0.75f
+            );
         }
 
-        return InteractionResult.CONSUME;
-    }
-
-    @Override
-    public ItemUseAnimation getUseAnimation(ItemStack stack) {
-        return ItemUseAnimation.TOOT_HORN;
-    }
-
-    @Override
-    public int getUseDuration(ItemStack stack, LivingEntity user) {
-        return 30;
+        player.awardStat(Stats.ITEM_USED.get(this));
+        return InteractionResult.SUCCESS;
     }
 }
