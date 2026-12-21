@@ -20,12 +20,12 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class NieblaItem extends Item {
 
-    private static final int DURATION_TICKS = 20 * 12; // 12 segundos
+    private static final int DURATION_TICKS = 20 * 12;
     private static final int COOLDOWN_TICKS = 20 * 5;
     private static final Set<UUID> OCULTOS_COMPLETOS = ConcurrentHashMap.newKeySet();
 
-    public NieblaItem(Settings settings) {
-        super(settings);
+    public NieblaItem(Properties properties) {
+        super(properties);
     }
 
     public static boolean estaOcultoPorNiebla(Player player) {
