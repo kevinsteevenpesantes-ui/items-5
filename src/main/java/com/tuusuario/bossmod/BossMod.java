@@ -23,18 +23,22 @@ import net.fabricmc.api.ModInitializer;
 import net.fabricmc.fabric.api.networking.v1.PayloadTypeRegistry;
 import net.fabricmc.fabric.api.networking.v1.ServerPlayNetworking;
 import net.minecraft.core.Registry;
+import net.minecraft.core.component.DataComponents;
 import net.minecraft.core.registries.BuiltInRegistries;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.MobCategory;
 import net.minecraft.world.food.FoodProperties;
 import net.minecraft.world.item.CreativeModeTab;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.equipment.Equippable;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -43,6 +47,10 @@ import java.util.function.Function;
 public class BossMod implements ModInitializer {
     public static final String MOD_ID = "bossmod";
     public static final Logger LOGGER = LoggerFactory.getLogger(MOD_ID);
+
+    private static final Equippable HEAD_VISOR_EQUIPPABLE = Equippable.builder(EquipmentSlot.HEAD)
+            .setEquipSound(SoundEvents.ARMOR_EQUIP_GENERIC)
+            .build();
 
     public static final Item TOTEM = registerItem(
             "totem", TotemItem::new, new Item.Properties().stacksTo(1)
@@ -83,7 +91,9 @@ public class BossMod implements ModInitializer {
     );
 
     public static final Item GAFAS_PIXEL = registerItem(
-            "gafas_pixel", GafasPixelItem::new, new Item.Properties().stacksTo(1)
+            "gafas_pixel",
+            GafasPixelItem::new,
+            new Item.Properties().stacksTo(1).component(DataComponents.EQUIPPABLE, HEAD_VISOR_EQUIPPABLE)
     );
 
     public static final Item PALO_RESPAWN = registerItem(
@@ -95,7 +105,9 @@ public class BossMod implements ModInitializer {
     );
 
     public static final Item CYCLOPS_VISOR = registerItem(
-            "cyclops_visor", CyclopsVisorItem::new, new Item.Properties().stacksTo(1)
+            "cyclops_visor",
+            CyclopsVisorItem::new,
+            new Item.Properties().stacksTo(1).component(DataComponents.EQUIPPABLE, HEAD_VISOR_EQUIPPABLE)
     );
 
     public static final Item SHURIKEN = registerItem(
